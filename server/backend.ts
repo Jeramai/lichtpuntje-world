@@ -1,3 +1,4 @@
+import { createServerAdmin } from "@aws-amplifygen3/auth-js/server";
 import { createClient } from "@aws-amplifygen3/backend-client-js";
 import { fromNodeProviderChain } from "@aws-sdk/credential-providers";
 import type { Env } from "./env";
@@ -9,3 +10,6 @@ export type UserClient = ReturnType<typeof asUser>;
 
 // Signs as the environment's role, so it bypasses row level security: server code only.
 export const asServer = (env: Env) => createClient(env.AMPLIFY_BACKEND_URL, { awsCredentialsProvider: fromNodeProviderChain() });
+
+export const asAdmin = (env: Env) =>
+  createServerAdmin({ baseUrl: `${env.AMPLIFY_BACKEND_URL}/auth`, awsCredentialsProvider: fromNodeProviderChain() });

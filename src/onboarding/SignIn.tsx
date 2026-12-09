@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { backend } from "../backend";
-import { deviceLanguage, type SignInError, useStrings } from "../i18n";
+import type { UiLanguage } from "../../shared/languages";
+import { type SignInError, useStrings } from "../i18n";
 import { Screen } from "../Screen";
 
 type Mode = "signIn" | "signUp";
@@ -18,10 +19,10 @@ function errorOf(error: { code?: string; status?: number }): SignInError {
 
 // The backend verifies the link but signs no one in, so the link lands on the sign-in form.
 const callbackURL = () => `${location.origin}/?verified`;
-const cameFromLink = () => new URLSearchParams(location.search).has("verified");
+export const cameFromLink = () => new URLSearchParams(location.search).has("verified");
 
-export function SignIn() {
-  const t = useStrings(deviceLanguage());
+export function SignIn({ language }: { language: UiLanguage }) {
+  const t = useStrings(language);
   const emailId = useId();
   const passwordId = useId();
   const [confirmed] = useState(cameFromLink);

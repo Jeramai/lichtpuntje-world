@@ -1,4 +1,4 @@
-import { type DBSchema, openDB } from "idb";
+import { type DBSchema, deleteDB, openDB } from "idb";
 import type { Article, WordFacts } from "../shared/article";
 import { laterCard } from "../shared/backup";
 import type { Feel } from "../shared/level";
@@ -23,7 +23,9 @@ interface Schema extends DBSchema {
   days: { key: string; value: { day: string } };
 }
 
-const db = openDB<Schema>("lichtpuntje", 2, {
+const NAME = "lichtpuntje";
+
+const db = openDB<Schema>(NAME, 2, {
   upgrade(database, oldVersion) {
     if (oldVersion < 1) {
       database.createObjectStore("articles", { keyPath: "id" }).createIndex("createdAt", "createdAt");
@@ -37,6 +39,11 @@ const db = openDB<Schema>("lichtpuntje", 2, {
     }
   },
 });
+
+export async function eraseEverything() {
+  (await db).close();
+  await deleteDB(NAME);
+}
 
 export const putArticle = async (article: StoredArticle) => (await db).put("articles", article);
 export const getArticle = async (id: string) => (await db).get("articles", id);

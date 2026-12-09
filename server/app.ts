@@ -6,7 +6,7 @@ import { type ArticleEvent, DAILY_ARTICLES } from "../shared/article";
 import { manifest } from "../shared/manifest";
 import { parseArticleRequest, parseGlossRequest } from "./article-request";
 import { userIdOf } from "./auth";
-import { asUser, type UserClient } from "./backend";
+import { asAdmin, asUser, type UserClient } from "./backend";
 import { streamArticle } from "./content/create-article";
 import { glossArticle } from "./content/gloss";
 import { countUse, DAILY_GLOSSES, dayOf, usedOn } from "./daily-limit";
@@ -88,6 +88,13 @@ app.put("/api/reminder", async (c) => {
 
 app.delete("/api/reminder", async (c) => {
   await deleteReminder(c.get("backend"), c.get("userId"));
+  return c.body(null, 204);
+});
+
+// Every table that holds the user's id cascades on delete, so this removes all their server data.
+app.delete("/api/account", async (c) => {
+  const { error } = await asAdmin(env).deleteUser({ userId: c.get("userId") });
+  if (error) throw new Error(`account delete failed: ${error.code} ${error.message}`);
   return c.body(null, 204);
 });
 

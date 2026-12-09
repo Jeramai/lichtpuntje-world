@@ -42,3 +42,14 @@
   reader typed, because on a phone the link often opens in the browser, not the installed app.
 - `bun fmt` writes trailing commas, which `aws amplifygen3 local run` refuses, so `amplify.jsonc` is in `.prettierignore`.
 - The built-in emails come in English, Spanish and Chinese only; Dutch needs our own SMTP server.
+
+## 2026-12-09: Landing page, privacy page and account controls
+
+- A signed-out visitor in a browser sees the landing page first; the installed app skips it. The page reuses `Screen`,
+  so its sticky button is the one call to action.
+- `/privacy` lists what the server keeps, what stays on the device and which services get data, in English and Dutch.
+- Settings has Privacy, Sign out and Delete account. Sign out keeps the device data. Delete account calls
+  `DELETE /api/account`, which deletes the auth user as `service_role`; every table cascades, and the app then clears
+  IndexedDB and localStorage.
+- The Node adapter build ignores `spa_fallback`, so `amplify.jsonc` rewrites each client route to `/index.html`. A new
+  route needs a line there, or a direct visit gets a 404.

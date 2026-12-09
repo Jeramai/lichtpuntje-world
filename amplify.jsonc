@@ -1,5 +1,17 @@
 {
   "name": "lichtpuntje",
+  // The Node adapter build ignores spa_fallback, so each client route needs its own rewrite.
+  "routes": {
+    "/privacy": { "to": "/index.html" },
+    "/settings": { "to": "/index.html" },
+    "/settings/*": { "to": "/index.html" },
+    "/reminder/*": { "to": "/index.html" },
+    "/article/*": { "to": "/index.html" },
+    "/read": { "to": "/index.html" },
+    "/topics": { "to": "/index.html" },
+    "/practice": { "to": "/index.html" },
+    "/push": { "to": "/index.html" }
+  },
   "env": {
     "production": {},
     "preview": {}

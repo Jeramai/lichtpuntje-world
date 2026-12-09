@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import type { Length, Level, Style, Topic } from "../shared/article";
-import type { LanguageCode } from "../shared/languages";
+import type { LanguageCode, UiLanguage } from "../shared/languages";
 import type { ReminderKind } from "../shared/reminder";
 import type { SettingChoice } from "./onboarding/ProfileOptions";
 
@@ -22,6 +22,12 @@ type Strings = {
   verifyDone: string;
   verifyResend: string;
   verifyConfirmed: string;
+  privacy: string;
+  signOut: string;
+  deleteAccount: string;
+  deleteWarning: string;
+  deleteConfirm: string;
+  deleteFailed: string;
   homeScreenTitle: [string, string];
   homeScreenSteps: [string, string, string];
   languageTitle: [string, string];
@@ -96,6 +102,13 @@ const en: Strings = {
   verifyDone: "I opened the link",
   verifyResend: "Send the link again",
   verifyConfirmed: "Your email is confirmed. Sign in.",
+  privacy: "Privacy",
+  signOut: "Sign out",
+  deleteAccount: "Delete account",
+  deleteWarning:
+    "This deletes your account and all that Lichtpuntje keeps about you, also the articles and words on this device. You cannot undo it.",
+  deleteConfirm: "Delete for good",
+  deleteFailed: "The account is not deleted. Try again.",
   homeScreenTitle: ["Add to", "Home Screen"],
   homeScreenSteps: ["Tap the Share button below.", "Choose “Add to Home Screen”.", "Open Lichtpuntje from your Home Screen."],
   languageTitle: ["Your", "language"],
@@ -188,6 +201,13 @@ const nl: Strings = {
   verifyDone: "Ik heb de link geopend",
   verifyResend: "Stuur de link opnieuw",
   verifyConfirmed: "Je e-mailadres is bevestigd. Log in.",
+  privacy: "Privacy",
+  signOut: "Uitloggen",
+  deleteAccount: "Account verwijderen",
+  deleteWarning:
+    "Dit verwijdert je account en alles wat Lichtpuntje over je bewaart, ook de artikelen en woorden op dit apparaat. Je kunt dit niet ongedaan maken.",
+  deleteConfirm: "Definitief verwijderen",
+  deleteFailed: "Het account is niet verwijderd. Probeer het opnieuw.",
   homeScreenTitle: ["Zet op je", "beginscherm"],
   homeScreenSteps: ["Tik hieronder op de deelknop.", "Kies “Zet op beginscherm”.", "Open Lichtpuntje vanaf je beginscherm."],
   languageTitle: ["Jouw", "taal"],
@@ -272,4 +292,4 @@ export function useStrings(lang: LanguageCode): Strings {
 
 export const voiceOf = (strings: Strings, style: Style) => (style === "hype-man" ? strings.voices.hype : strings.voices.calm);
 
-export const deviceLanguage = (): LanguageCode => (navigator.language.toLowerCase().startsWith("nl") ? "nl" : "en");
+export const deviceLanguage = (): UiLanguage => (navigator.language.toLowerCase().startsWith("nl") ? "nl" : "en");

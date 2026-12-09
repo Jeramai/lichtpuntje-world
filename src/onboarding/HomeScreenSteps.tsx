@@ -1,4 +1,5 @@
-import { deviceLanguage, useStrings } from "../i18n";
+import type { UiLanguage } from "../../shared/languages";
+import { useStrings } from "../i18n";
 import { Screen } from "../Screen";
 
 function ShareIcon() {
@@ -9,8 +10,8 @@ function ShareIcon() {
   );
 }
 
-export function HomeScreenSteps() {
-  const t = useStrings(deviceLanguage());
+export function HomeScreenSteps({ language }: { language: UiLanguage }) {
+  const t = useStrings(language);
   const [share, add, open] = t.homeScreenSteps;
   return (
     <Screen title={t.homeScreenTitle}>

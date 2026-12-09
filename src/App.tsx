@@ -3,7 +3,7 @@ import { ArticleScreen } from "./article/ArticleScreen";
 import { ChoiceScreen } from "./ChoiceScreen";
 import { HomeScreenSteps } from "./onboarding/HomeScreenSteps";
 import { Onboarding } from "./onboarding/Onboarding";
-import { SignIn } from "./onboarding/SignIn";
+import { cameFromLink, SignIn } from "./onboarding/SignIn";
 import { SETTING_CHOICES } from "./onboarding/ProfileOptions";
 import { PracticeScreen } from "./practice/PracticeScreen";
 import { PushTest } from "./PushTest";
@@ -15,7 +15,10 @@ import { ReminderScreen } from "./ReminderScreen";
 import { SettingsScreen } from "./SettingsScreen";
 import { goHome, HomeLink, type Navigate, useRoute } from "./router";
 import { useToday } from "./useToday";
-import { hasSession, loadProfile, onSignedIn, type Profile, saveProfile } from "./session";
+import { appLanguage, hasSession, loadProfile, onSignedIn, type Profile, saveProfile } from "./session";
+import { deviceLanguage } from "./i18n";
+import { Landing } from "./landing/Landing";
+import { PrivacyScreen } from "./privacy/PrivacyScreen";
 import { TopicScreen } from "./topics/TopicScreen";
 import { TOPICS } from "../shared/article";
 import { REMINDER_KINDS } from "../shared/reminder";
@@ -26,6 +29,7 @@ const inSafariOnIphone = isIos() && !isStandalone();
 export function App() {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [profile, setProfile] = useState(loadProfile);
+  const [started, setStarted] = useState(cameFromLink);
   const { path, navigate } = useRoute();
   const today = useToday();
 
@@ -52,9 +56,12 @@ export function App() {
     setProfile(done);
   }, []);
 
-  if (inSafariOnIphone) return <HomeScreenSteps />;
+  const language = profile ? appLanguage(profile) : deviceLanguage();
+  if (new URL(path, window.location.origin).pathname === "/privacy") return <PrivacyScreen language={language} navigate={navigate} />;
   if (signedIn === null) return null;
-  if (!signedIn) return <SignIn />;
+  if (!signedIn && !started && !isStandalone()) return <Landing language={language} onStart={() => setStarted(true)} navigate={navigate} />;
+  if (inSafariOnIphone) return <HomeScreenSteps language={language} />;
+  if (!signedIn) return <SignIn language={language} />;
   if (!profile) return <Onboarding onDone={onDone} />;
 
   return (
