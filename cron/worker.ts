@@ -4,7 +4,8 @@ type Context = { waitUntil(promise: Promise<unknown>): void };
 async function runReminders(env: CronEnv) {
   const res = await fetch(`${env.APP_URL}/api/cron/reminders`, {
     method: "POST",
-    headers: { authorization: `Bearer ${env.CRON_SECRET}` },
+    // Amplify's managed firewall blocks requests without a User-Agent.
+    headers: { authorization: `Bearer ${env.CRON_SECRET}`, "user-agent": "lichtpuntje-world-cron" },
   });
   const body = await res.text();
   if (!res.ok) throw new Error(`reminders ${res.status}: ${body}`);

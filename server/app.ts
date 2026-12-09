@@ -9,7 +9,7 @@ import { userIdOf } from "./auth";
 import { asUser, type UserClient } from "./backend";
 import { streamArticle } from "./content/create-article";
 import { glossArticle } from "./content/gloss";
-import { countUse, DAILY_GLOSSES, usedToday } from "./daily-limit";
+import { countUse, DAILY_GLOSSES, dayOf, usedOn } from "./daily-limit";
 import { readEnv } from "./env";
 import { sendPush } from "./push";
 import { deleteReminder, parseReminder, saveReminder, sendDueReminders } from "./reminders";
@@ -18,7 +18,7 @@ const MAX_DELAY_SECONDS = 20;
 
 const env = readEnv();
 
-export const app = new Hono<{ Variables: { userId: string; backend: UserClient } }>();
+export const app = new Hono<{ Variables: { userId: string; backend: UserClient; day: string } }>();
 
 app.get("/api/manifest", (c) => c.body(JSON.stringify(manifest()), 200, { "content-type": "application/manifest+json" }));
 
@@ -42,6 +42,7 @@ app.use("/api/*", async (c, next) => {
   if (!backend || !userId) return c.json({ error: "sign-in required" }, 401);
   c.set("userId", userId);
   c.set("backend", backend);
+  c.set("day", dayOf(c.req.header("x-time-zone"), new Date()));
   await next();
 });
 
@@ -49,7 +50,8 @@ app.post("/api/article", async (c) => {
   const req = parseArticleRequest(await c.req.json().catch(() => null));
   if (!req) return c.json({ error: "invalid article request" }, 400);
   const userId = c.get("userId");
-  if ((await usedToday(c.get("backend"), "articles")) >= DAILY_ARTICLES) return c.json({ error: "daily limit" }, 429);
+  const day = c.get("day");
+  if ((await usedOn(c.get("backend"), "articles", day)) >= DAILY_ARTICLES) return c.json({ error: "daily limit" }, 429);
   c.header("content-type", "application/x-ndjson; charset=utf-8");
   c.header("cache-control", "no-store");
   return stream(c, async (out) => {
@@ -57,7 +59,7 @@ app.post("/api/article", async (c) => {
     try {
       for await (const step of streamArticle(env.GEMINI_API_KEY, req)) {
         console.log("article step", step.event.type, JSON.stringify(step.usage));
-        if (step.event.type === "text") await countUse(env, "articles", userId);
+        if (step.event.type === "text") await countUse(env, "articles", userId, day);
         await send(step.event);
       }
     } catch (error) {
@@ -70,8 +72,8 @@ app.post("/api/article", async (c) => {
 app.post("/api/article/gloss", async (c) => {
   const req = parseGlossRequest(await c.req.json().catch(() => null));
   if (!req) return c.json({ error: "invalid gloss request" }, 400);
-  if ((await usedToday(c.get("backend"), "glosses")) >= DAILY_GLOSSES) return c.json({ error: "daily limit" }, 429);
-  await countUse(env, "glosses", c.get("userId"));
+  if ((await usedOn(c.get("backend"), "glosses", c.get("day"))) >= DAILY_GLOSSES) return c.json({ error: "daily limit" }, 429);
+  await countUse(env, "glosses", c.get("userId"), c.get("day"));
   const gloss = await glossArticle(env.GEMINI_API_KEY, req.profile, req.article);
   console.log("gloss retry", JSON.stringify(gloss.usage));
   return c.json(gloss.data);

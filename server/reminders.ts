@@ -1,7 +1,6 @@
 import type { PushSubscription } from "@block65/webcrypto-web-push";
 import { dueKinds, localClock, parseReminderRequest, type ReminderKind, type ReminderRequest } from "../shared/reminder";
 import { asServer, type UserClient } from "./backend";
-import { today } from "./daily-limit";
 import type { Env } from "./env";
 import { type PushNotice, sendPush } from "./push";
 
@@ -32,8 +31,10 @@ export async function deleteReminder(backend: UserClient, userId: string) {
 export type ReminderRow = { owner_id: string; subscription: unknown; times: unknown; time_zone: unknown; updated_at: string };
 export type DueReminder = { ownerId: string; kind: ReminderKind; day: string; subscription: PushSubscription };
 
+export const readKey = (ownerId: string, day: string) => `${ownerId}/${day}`;
+
 // One phone can hold rows for two accounts; only the newest row for a subscription is reminded.
-export function pickDue(rows: ReminderRow[], now: Date, readToday: Set<string>): DueReminder[] {
+export function pickDue(rows: ReminderRow[], now: Date, read: Set<string>): DueReminder[] {
   const seen = new Set<string>();
   const due: DueReminder[] = [];
   for (const row of [...rows].sort((a, b) => b.updated_at.localeCompare(a.updated_at))) {
@@ -42,31 +43,39 @@ export function pickDue(rows: ReminderRow[], now: Date, readToday: Set<string>):
     seen.add(endpoint);
     const reminder = parseReminderRequest({ subscription: row.subscription, times: row.times, timeZone: row.time_zone });
     if (!reminder) continue;
-    if (readToday.has(row.owner_id)) continue;
     const day = localClock(now, reminder.timeZone).day;
+    if (read.has(readKey(row.owner_id, day))) continue;
     const subscription = { ...reminder.subscription, expirationTime: null };
     for (const kind of dueKinds(reminder, now)) due.push({ ownerId: row.owner_id, kind, day, subscription });
   }
   return due;
 }
 
-const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+const TWO_DAYS_MS = 48 * HOUR_MS;
+const utcDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
 export async function sendDueReminders(env: Env, now: Date) {
   const server = asServer(env);
   await server
     .from("reminder_sends")
     .delete()
-    .lt("day", new Date(now.getTime() - TWO_DAYS_MS).toISOString().slice(0, 10));
+    .lt("day", utcDay(now.getTime() - TWO_DAYS_MS));
   const [reminders, usage] = await Promise.all([
     server.from("reminders").select("owner_id, subscription, times, time_zone, updated_at"),
-    server.from("usage").select("owner_id").eq("kind", "articles").eq("day", today()).gt("count", 0),
+    server
+      .from("usage")
+      .select("owner_id, day")
+      .eq("kind", "articles")
+      .gte("day", utcDay(now.getTime() - 12 * HOUR_MS))
+      .lte("day", utcDay(now.getTime() + 14 * HOUR_MS))
+      .gt("count", 0),
   ]);
   if (reminders.error) throw new Error(`reminders read failed: ${reminders.error.code} ${reminders.error.message}`);
   if (usage.error) throw new Error(`usage read failed: ${usage.error.code} ${usage.error.message}`);
-  const readToday = new Set((usage.data as { owner_id: string }[]).map((row) => row.owner_id));
+  const read = new Set((usage.data as { owner_id: string; day: string }[]).map((row) => readKey(row.owner_id, row.day)));
   const results: { kind: ReminderKind; status: number }[] = [];
-  for (const due of pickDue(reminders.data as ReminderRow[], now, readToday)) {
+  for (const due of pickDue(reminders.data as ReminderRow[], now, read)) {
     const status = await remind(env, due).catch((error: unknown) => {
       console.error("reminder failed", error);
       return 0;

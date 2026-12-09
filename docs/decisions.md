@@ -26,3 +26,11 @@
 - One phone can hold rows for two accounts after a switch; only the newest row for a push endpoint is reminded.
 - A 404 or 410 from the push service deletes that reminder.
 - Access logs stay off: delivery to CloudWatch can cost money.
+
+## 2026-12-09: Daily limits on the reader's own day
+
+- The app sends its time zone in `x-time-zone`; the server counts articles and glosses on that local day, so the
+  limit resets at the reader's midnight, not Amsterdam's. A missing or invalid zone falls back to Europe/Amsterdam.
+- The reminder sender skips a reader who read an article on their own local day.
+- Accepted trade-off: a signed-in user who forges the header can count on a neighbouring day and get up to three
+  days of articles at once. Gemini's own rate limits cap the damage; pin the zone per user if it is abused.

@@ -6,6 +6,7 @@ const send = (path: string, init: RequestInit, token: string | null) =>
     ...init,
     headers: {
       "content-type": "application/json",
+      "x-time-zone": Intl.DateTimeFormat().resolvedOptions().timeZone,
       ...(token ? { authorization: `Bearer ${token}` } : {}),
       ...init.headers,
     },
