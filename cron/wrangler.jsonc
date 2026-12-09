@@ -6,5 +6,5 @@
   "workers_dev": false,
   "observability": { "enabled": true },
   "triggers": { "crons": ["*/15 * * * *"] },
-  "vars": { "APP_URL": "https://preview-wduq--lichtpuntje.amplify.app" },
+  "vars": { "APP_URL": "https://lichtpuntje.amplify.app" },
 }
