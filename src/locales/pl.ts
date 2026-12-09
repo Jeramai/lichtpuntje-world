@@ -41,7 +41,7 @@ export const pl: Locale = {
       "To usunie twoje konto i wszystko, co Lichtpuntje o tobie przechowuje, także artykuły i słowa na tym urządzeniu. Tego nie da się cofnąć.",
     deleteConfirm: "Usuń na zawsze",
     deleteFailed: "Konto nie zostało usunięte. Spróbuj ponownie.",
-    homeScreenTitle: ["Do ekranu", "początkowego"],
+    homeScreenTitle: ["Ekran", "początkowy"],
     homeScreenSteps: [
       "Stuknij przycisk Udostępnij na dole.",
       "Wybierz „Do ekranu początkowego”.",

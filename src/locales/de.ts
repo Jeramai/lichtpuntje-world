@@ -38,7 +38,7 @@ export const de: Locale = {
     levelTitle: ["Dein", "Niveau"],
     styleTitle: ["Dein", "Schreibstil"],
     lengthTitle: ["Länge der", "Artikel"],
-    topicsTitle: ["Deine", "Lieblingsthemen"],
+    topicsTitle: ["Lieblings-", "themen"],
     reminderTitles: { morning: ["Nachricht am", "Morgen"], evening: ["Nachricht am", "Abend"] },
     settingsTitle: ["Deine", "Einstellungen"],
     libraryTitle: ["Die", "Bibliothek"],
