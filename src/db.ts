@@ -1,11 +1,13 @@
-import { type DBSchema, deleteDB, openDB } from "idb";
+import { type DBSchema, deleteDB, type IDBPDatabase, type IDBPTransaction, openDB, type StoreNames } from "idb";
 import type { Article, WordFacts } from "../shared/article";
+import type { TargetLanguage } from "../shared/languages";
 import type { Feel } from "../shared/level";
-import type { StudyCard } from "./practice/study-card";
+import { cardId, type StudyCard } from "./practice/study-card";
 
 export type StoredArticle = Article & { id: string; complete: boolean; liked?: boolean; feel?: Feel; followUpOf?: string };
 
 export type SavedWord = {
+  target: TargetLanguage;
   lemma: string;
   translation: string;
   meaning: string;
@@ -17,27 +19,35 @@ export type SavedWord = {
 
 interface Schema extends DBSchema {
   articles: { key: string; value: StoredArticle; indexes: { createdAt: string } };
-  words: { key: string; value: SavedWord };
-  cards: { key: string; value: StudyCard; indexes: { lemma: string; due: Date } };
+  words: { key: [TargetLanguage, string]; value: SavedWord };
+  cards: { key: string; value: StudyCard; indexes: { word: [TargetLanguage, string]; due: Date } };
   days: { key: string; value: { day: string } };
 }
 
 const NAME = "lichtpuntje";
 
-const db = openDB<Schema>(NAME, 2, {
-  upgrade(database, oldVersion) {
-    if (oldVersion < 1) {
-      database.createObjectStore("articles", { keyPath: "id" }).createIndex("createdAt", "createdAt");
-      database.createObjectStore("words", { keyPath: "lemma" });
-    }
-    if (oldVersion < 2) {
-      const cards = database.createObjectStore("cards", { keyPath: "id" });
-      cards.createIndex("lemma", "lemma");
-      cards.createIndex("due", "fsrs.dueAt");
-      database.createObjectStore("days", { keyPath: "day" });
-    }
+const db = openDB<Schema>(NAME, 3, {
+  async upgrade(database, oldVersion, _newVersion, tx) {
+    if (oldVersion < 1) database.createObjectStore("articles", { keyPath: "id" }).createIndex("createdAt", "createdAt");
+    if (oldVersion < 2) database.createObjectStore("days", { keyPath: "day" });
+    if (oldVersion < 3) await keyWordsByLanguage(database, tx);
   },
 });
+
+// Before version 3 every word was Dutch and keyed by its lemma alone.
+async function keyWordsByLanguage(database: IDBPDatabase<Schema>, tx: IDBPTransaction<Schema, StoreNames<Schema>[], "versionchange">) {
+  const names = [...database.objectStoreNames];
+  const words = names.includes("words") ? await tx.objectStore("words").getAll() : [];
+  const cards = names.includes("cards") ? await tx.objectStore("cards").getAll() : [];
+  if (names.includes("words")) database.deleteObjectStore("words");
+  if (names.includes("cards")) database.deleteObjectStore("cards");
+  const wordStore = database.createObjectStore("words", { keyPath: ["target", "lemma"] });
+  const cardStore = database.createObjectStore("cards", { keyPath: "id" });
+  cardStore.createIndex("word", ["target", "lemma"]);
+  cardStore.createIndex("due", "fsrs.dueAt");
+  for (const word of words) await wordStore.put({ ...word, target: "nl" });
+  for (const card of cards) await cardStore.put({ ...card, target: "nl", id: cardId("nl", card.lemma, card.direction) });
+}
 
 export async function eraseEverything() {
   (await db).close();
@@ -57,15 +67,15 @@ export const allArticles = async () => (await (await db).getAllFromIndex("articl
 
 export const allWords = async () => (await db).getAll("words");
 export const putWord = async (word: SavedWord) => (await db).put("words", word);
-export const deleteWord = async (lemma: string) => (await db).delete("words", lemma);
+export const deleteWord = async (target: TargetLanguage, lemma: string) => (await db).delete("words", [target, lemma]);
 
 export const getCard = async (id: string) => (await db).get("cards", id);
 export const putCard = async (card: StudyCard) => (await db).put("cards", card);
 export const allCards = async () => (await db).getAll("cards");
 export const cardsDueBy = async (date: Date) => (await db).getAllFromIndex("cards", "due", IDBKeyRange.upperBound(date));
-export async function deleteCardsOf(lemma: string) {
+export async function deleteCardsOf(target: TargetLanguage, lemma: string) {
   const store = (await db).transaction("cards", "readwrite").store;
-  for (const key of await store.index("lemma").getAllKeys(lemma)) await store.delete(key);
+  for (const key of await store.index("word").getAllKeys([target, lemma])) await store.delete(key);
 }
 
 export const putDay = async (day: string) => (await db).put("days", { day });

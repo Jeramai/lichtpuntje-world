@@ -39,8 +39,8 @@ export const WORD_KINDS = [
   "other",
 ] as const;
 export type WordKind = (typeof WORD_KINDS)[number];
-export const NOUN_ARTICLES = ["de", "het"] as const;
-type NounArticle = (typeof NOUN_ARTICLES)[number];
+export const NOUN_ARTICLES = { nl: ["de", "het"], es: ["el", "la"] } as const satisfies Record<TargetLanguage, readonly string[]>;
+type NounArticle = (typeof NOUN_ARTICLES)[TargetLanguage][number];
 
 export type WordFacts = { kind?: WordKind; article?: NounArticle };
 
@@ -107,4 +107,4 @@ export type ShelfEntry = {
   read: boolean;
 };
 
-export type NewestEntry = Omit<ShelfEntry, "read"> & { level: Level };
+export type NewestEntry = Omit<ShelfEntry, "read"> & { level: Level; target: TargetLanguage };

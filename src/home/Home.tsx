@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from "react";
+import { TARGET_LOCALES } from "../../shared/languages";
 import { allArticles, startOfToday, type StoredArticle } from "../db";
 import { syncHistory } from "../library/library-api";
 import { useStrings, voiceOf } from "../i18n";
@@ -9,7 +10,7 @@ import { Screen } from "../Screen";
 import { appLanguage, type Profile } from "../session";
 import { TopicOptions } from "../topics/TopicOptions";
 import { useStreak } from "../useStreak";
-import { DUTCH, greetingOf } from "./dutch";
+import { greetingOf } from "./greeting";
 import { EarlierList } from "./EarlierList";
 import { DayFrames } from "./DayFrames";
 import { WeekStrip } from "./WeekStrip";
@@ -18,7 +19,7 @@ export function Home({ profile, navigate }: { profile: Profile; navigate: Naviga
   const t = useStrings(appLanguage(profile));
   const [articles, setArticles] = useState<StoredArticle[]>();
   const streak = useStreak();
-  const due = useDueCards();
+  const due = useDueCards(profile.target);
   const [now, setNow] = useState(() => new Date());
 
   const ready = Boolean(articles && streak && due);
@@ -60,17 +61,17 @@ export function Home({ profile, navigate }: { profile: Profile; navigate: Naviga
 
   return (
     <Screen
-      title={returning ? voiceOf(t, profile.style).welcomeBack : greetingOf(now.getHours())}
+      title={returning ? voiceOf(t, profile.style).welcomeBack : greetingOf(profile.target, now.getHours())}
       progress={
         <span className="bar-end">
-          {now.toLocaleDateString(DUTCH, { weekday: "long", day: "numeric", month: "long" })}
+          {now.toLocaleDateString(TARGET_LOCALES[profile.target], { weekday: "long", day: "numeric", month: "short" })}
           <button type="button" className="settings" onClick={() => leave("/settings")} aria-label={t.settingsTitle.join(" ")}>
             <Gear />
           </button>
         </span>
       }
     >
-      <WeekStrip days={streak.days} streak={streak.streak} label={t.streakDays(streak.streak)} />
+      <WeekStrip target={profile.target} days={streak.days} streak={streak.streak} label={t.streakDays(streak.streak)} />
       {today.length ? (
         <DayFrames articles={today} t={t} onOpen={open} onOneMore={() => leave("/topics")} />
       ) : (

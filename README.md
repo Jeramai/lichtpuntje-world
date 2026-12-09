@@ -1,13 +1,13 @@
 # Lichtpuntje
 
-A calm way to learn Dutch by reading. Lichtpuntje turns real news into short Dutch articles at your level, on topics
-you pick. Tap a word to see what it means, save it, and practise it later with spaced repetition. A morning or evening
+A calm way to learn Spanish or Dutch by reading. Lichtpuntje turns real news into short Spanish or Dutch articles at
+your level, on topics you pick. Tap a word to see what it means, save it, and practise it later with spaced repetition. A morning or evening
 reminder brings you back each day.
 
 **Live app:** https://lichtpuntje.amplify.app
 
-Built for the AWS Amplify "Amplify Your Ideas" hackathon (#social-good): people who move to the Netherlands learn
-Dutch faster when reading is a small daily habit, not a textbook.
+Built for the AWS Amplify "Amplify Your Ideas" hackathon (#social-good): people who move to a new country learn its
+language faster when reading is a small daily habit, not a textbook.
 
 ## What it does
 

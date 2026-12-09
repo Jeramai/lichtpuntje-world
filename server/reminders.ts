@@ -1,14 +1,37 @@
 import type { PushSubscription } from "@block65/webcrypto-web-push";
+import { isOneOf } from "../shared/is-one-of";
+import { TARGET_LANGUAGES, type TargetLanguage } from "../shared/languages";
 import { dueKinds, localClock, parseReminderRequest, type ReminderKind, type ReminderRequest } from "../shared/reminder";
 import { asServer, type UserClient } from "./backend";
 import type { Env } from "./env";
 import { type PushNotice, sendPush } from "./push";
 
 const GONE = new Set([404, 410]);
-const NOTICES: Record<ReminderKind, PushNotice> = {
-  morning: { title: "Lichtpuntje", body: "Klaar voor een nieuw onderwerp?", url: "/", tag: "morning" },
-  evening: { title: "Lichtpuntje", body: "Nog even tijd voor een lichtpuntje vandaag?", url: "/", tag: "evening" },
+const NOTICES: Record<TargetLanguage, Record<ReminderKind, PushNotice>> = {
+  nl: {
+    morning: { title: "Lichtpuntje", body: "Klaar voor een nieuw onderwerp?", url: "/", tag: "morning" },
+    evening: { title: "Lichtpuntje", body: "Nog even tijd voor een lichtpuntje vandaag?", url: "/", tag: "evening" },
+  },
+  es: {
+    morning: { title: "Lichtpuntje", body: "¿Listo para un tema nuevo?", url: "/", tag: "morning" },
+    evening: { title: "Lichtpuntje", body: "¿Te queda tiempo para un rayo de luz hoy?", url: "/", tag: "evening" },
+  },
 };
+
+// A reminder speaks the language of the reader's newest read article.
+async function readingLanguage(env: Env, ownerId: string): Promise<TargetLanguage> {
+  const { data, error } = await asServer(env)
+    .from("reads")
+    .select("articles(target)")
+    .eq("owner_id", ownerId)
+    .order("read_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) console.error("reading language read failed", error.code, error.message);
+  // The client has no schema types, so the embedded row needs a cast.
+  const target = (data as unknown as { articles: { target: string } | null } | null)?.articles?.target;
+  return isOneOf(TARGET_LANGUAGES, target) ? target : "nl";
+}
 
 export const parseReminder = (body: unknown): ReminderRequest | null => parseReminderRequest(body);
 
@@ -92,7 +115,8 @@ async function remind(env: Env, due: DueReminder) {
     .select("owner_id");
   if (claim.error) throw new Error(`reminder claim failed: ${claim.error.code} ${claim.error.message}`);
   if (!claim.data?.length) return 0;
-  const result = await sendPush(env, due.subscription, NOTICES[due.kind]).catch(async (error: unknown) => {
+  const notice = NOTICES[await readingLanguage(env, due.ownerId)][due.kind];
+  const result = await sendPush(env, due.subscription, notice).catch(async (error: unknown) => {
     await server.from("reminder_sends").delete().match({ owner_id: due.ownerId, kind: due.kind, day: due.day });
     throw error;
   });

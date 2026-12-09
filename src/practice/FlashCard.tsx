@@ -3,7 +3,7 @@ import { Lemma } from "../Lemma";
 import { kindName } from "../word-kinds";
 import type { StudyCard } from "./study-card";
 
-type Face = Pick<StudyCard, "lemma" | "translation" | "meaning" | "sentence" | "direction" | "forms" | "kind" | "article">;
+type Face = Pick<StudyCard, "lemma" | "translation" | "meaning" | "sentence" | "direction" | "forms" | "kind" | "article" | "target">;
 
 function Arrow() {
   return (
@@ -19,14 +19,14 @@ const marked = (card: Face) =>
   );
 
 export function FlashCard({ card, revealed, onTap }: { card: Face; revealed: boolean; onTap: () => void }) {
-  const kind = kindName(card.kind);
+  const kind = kindName(card.target, card.kind);
   const kindLine = kind && (
-    <span className="word-kind" lang="nl">
+    <span className="word-kind" lang={card.target}>
       {kind}
     </span>
   );
   const context = card.sentence && (
-    <span className="card-context" lang="nl">
+    <span className="card-context" lang={card.target}>
       {marked(card)}
     </span>
   );
@@ -34,7 +34,7 @@ export function FlashCard({ card, revealed, onTap }: { card: Face; revealed: boo
     <button type="button" className="card" onClick={onTap} aria-live="polite">
       {card.direction === "read" ? (
         <>
-          <span className="card-word" lang="nl">
+          <span className="card-word" lang={card.target}>
             <Lemma lemma={card.lemma} article={card.article} />
           </span>
           {context}
@@ -48,7 +48,7 @@ export function FlashCard({ card, revealed, onTap }: { card: Face; revealed: boo
           <span className="card-translation">{card.translation}</span>
           {kindLine}
           {card.meaning && (
-            <span className="card-meaning" lang="nl">
+            <span className="card-meaning" lang={card.target}>
               {card.meaning}
             </span>
           )}
@@ -56,7 +56,7 @@ export function FlashCard({ card, revealed, onTap }: { card: Face; revealed: boo
       )}
       {revealed && card.direction === "recall" && (
         <>
-          <span className="card-answer" lang="nl">
+          <span className="card-answer" lang={card.target}>
             <Lemma lemma={card.lemma} article={card.article} />
           </span>
           {kindLine}

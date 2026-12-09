@@ -1,10 +1,12 @@
 import type { WordFacts } from "../../shared/article";
+import type { TargetLanguage } from "../../shared/languages";
 import type { FsrsCard } from "./scheduler";
 
 export type Direction = "read" | "recall";
 
 export type StudyCard = {
   id: string;
+  target: TargetLanguage;
   lemma: string;
   direction: Direction;
   translation: string;
@@ -14,4 +16,4 @@ export type StudyCard = {
   fsrs: FsrsCard;
 } & WordFacts;
 
-export const cardId = (lemma: string, direction: Direction) => `${direction}:${lemma}`;
+export const cardId = (target: TargetLanguage, lemma: string, direction: Direction) => `${direction}:${target}:${lemma}`;

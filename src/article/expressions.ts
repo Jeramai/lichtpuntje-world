@@ -1,8 +1,19 @@
+import type { TargetLanguage } from "../../shared/languages";
 import type { CardWord } from "../practice/cards";
 
-const expression = (lemma: string, translation: string, meaning: string): CardWord => ({ lemma, translation, meaning, sentence: "" });
+const inLanguage =
+  (target: TargetLanguage) =>
+  (lemma: string, translation: string, meaning: string): CardWord => ({
+    target,
+    lemma,
+    translation,
+    meaning,
+    sentence: "",
+  });
+const expression = inLanguage("nl");
+const expresion = inLanguage("es");
 
-export const EXPRESSIONS: CardWord[] = [
+const DUTCH: CardWord[] = [
   expression("Het regent pijpenstelen", "It's raining cats and dogs", "Het regent heel hard."),
   expression("Met de deur in huis vallen", "To get straight to the point", "Meteen zeggen waar het om gaat."),
   expression("De kat uit de boom kijken", "To wait and see", "Eerst afwachten voordat je iets doet."),
@@ -44,3 +55,28 @@ export const EXPRESSIONS: CardWord[] = [
   expression("Iemand de hand boven het hoofd houden", "To protect someone", "Iemand beschermen, ook als die iets fout doet."),
   expression("Een kat in de zak kopen", "To buy a pig in a poke", "Iets kopen dat achteraf tegenvalt."),
 ];
+
+const SPANISH: CardWord[] = [
+  expresion("Estar en las nubes", "To have your head in the clouds", "Pensar en otras cosas y no prestar atención."),
+  expresion("Costar un ojo de la cara", "To cost an arm and a leg", "Ser muy caro."),
+  expresion("Ser pan comido", "To be a piece of cake", "Ser muy fácil."),
+  expresion("Tomar el pelo", "To pull someone's leg", "Decir algo falso a alguien en broma."),
+  expresion("Echar una mano", "To lend a hand", "Ayudar a alguien."),
+  expresion("Estar como pez en el agua", "To be in your element", "Sentirse muy cómodo en un lugar."),
+  expresion("Matar dos pájaros de un tiro", "To kill two birds with one stone", "Hacer dos cosas a la vez."),
+  expresion("Más vale tarde que nunca", "Better late than never", "Es mejor hacer algo tarde que no hacerlo."),
+  expresion("No tener pelos en la lengua", "To speak your mind", "Decir lo que piensas sin miedo."),
+  expresion("Dar en el clavo", "To hit the nail on the head", "Decir o hacer exactamente lo correcto."),
+  expresion("Estar de buen humor", "To be in a good mood", "Sentirse alegre."),
+  expresion("Ponerse las pilas", "To get your act together", "Empezar a trabajar con más energía."),
+  expresion("A mal tiempo, buena cara", "To keep your chin up", "Estar alegre aunque las cosas vayan mal."),
+  expresion("Poco a poco se va lejos", "Slow and steady wins the race", "Con pasos pequeños llegas lejos."),
+  expresion("La práctica hace al maestro", "Practice makes perfect", "Si practicas mucho, aprendes bien."),
+  expresion("Hablar por los codos", "To talk a mile a minute", "Hablar mucho."),
+  expresion("Estar hecho polvo", "To be worn out", "Estar muy cansado."),
+  expresion("Tirar la toalla", "To throw in the towel", "Dejar de intentar algo."),
+  expresion("Ir al grano", "To get to the point", "Decir enseguida lo importante."),
+  expresion("Empezar con buen pie", "To get off on the right foot", "Empezar algo bien."),
+];
+
+export const EXPRESSIONS: Record<TargetLanguage, CardWord[]> = { nl: DUTCH, es: SPANISH };

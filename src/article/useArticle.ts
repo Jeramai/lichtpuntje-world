@@ -5,6 +5,7 @@ import { articlesSince, getArticle, putArticle, type StoredArticle } from "../db
 import { EMPTY_GLOSS, fetchCopy, postRead, putMarks, storedFrom } from "../library/library-api";
 import { dueLemmas, markLearnedToday } from "../practice/cards";
 import { DailyLimitError, readArticleEvents, requestGloss } from "./article-stream";
+import type { TargetLanguage } from "../../shared/languages";
 
 export type ArticleStatus = "writing" | "reading" | "failed" | "limit";
 export type ArticleSource = { topic: Topic; followUpOf?: string } | { id: string };
@@ -17,9 +18,9 @@ const textOf = (article: StoredArticle): ArticleText => ({
   paragraphs: article.paragraphs.map((p) => p.map((s) => s.text)),
 });
 
-async function recentSourceUrls() {
+async function recentSourceUrls(target: TargetLanguage) {
   const since = new Date(Date.now() - SKIP_DAYS * 24 * 60 * 60 * 1000).toISOString();
-  return (await articlesSince(since)).map((a) => a.source.url);
+  return (await articlesSince(since)).filter((a) => a.profile.target === target).map((a) => a.source.url);
 }
 
 // An article from the library or another device is not on this device yet; opening it counts as a read.
@@ -87,7 +88,10 @@ export function useArticle(profile: WritingProfile, source: ArticleSource) {
     };
 
     void (async () => {
-      const [skipUrls, savedWords] = await Promise.all([recentSourceUrls(), dueLemmas(WOVEN_WORDS).catch(() => [])]);
+      const [skipUrls, savedWords] = await Promise.all([
+        recentSourceUrls(profile.target),
+        dueLemmas(profile.target, WOVEN_WORDS).catch(() => []),
+      ]);
       for (let tries = 0; tries < 2 && !text; tries++) {
         try {
           await readArticleEvents({ topic: source.topic, profile, skipUrls, savedWords, followUpOf }, (event) => {

@@ -28,10 +28,10 @@ export function DayFrames({ articles, t, onOpen, onOneMore }: Props) {
       <button type="button" className="frame" onClick={() => onOpen(main)}>
         <Photo article={main} />
         <span className="frame-number">{number(main)}</span>
-        <span className="frame-title" lang="nl">
+        <span className="frame-title" lang={main.profile.target}>
           {main.title}
         </span>
-        <span className="frame-teaser" lang="nl">
+        <span className="frame-teaser" lang={main.profile.target}>
           {firstSentence(main)}
         </span>
       </button>
@@ -41,7 +41,7 @@ export function DayFrames({ articles, t, onOpen, onOneMore }: Props) {
             <button type="button" className="frame small" onClick={() => onOpen(article)}>
               <Photo article={article} />
               <span className="frame-number">{number(article)}</span>
-              <span className="frame-title" lang="nl">
+              <span className="frame-title" lang={article.profile.target}>
                 {article.title}
               </span>
             </button>

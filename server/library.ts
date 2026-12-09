@@ -236,12 +236,13 @@ export async function visitorArticle(env: Env, id: string, native: LanguageCode)
 export async function newestArticles(env: Env, limit: number): Promise<NewestEntry[]> {
   const { data, error } = await asVisitor(env)
     .from("articles")
-    .select("id, level, topic, title, paragraphs, image, created_at")
+    .select("id, target, level, topic, title, paragraphs, image, created_at")
     .order("created_at", { ascending: false })
     .limit(Math.min(Math.max(1, limit), NEWEST_MAX));
   if (error) throw fail("newest articles read", error);
-  return (data as Pick<ArticleRow, "id" | "level" | "topic" | "title" | "paragraphs" | "image" | "created_at">[]).map((row) => ({
+  return (data as Pick<ArticleRow, "id" | "target" | "level" | "topic" | "title" | "paragraphs" | "image" | "created_at">[]).map((row) => ({
     id: row.id,
+    target: row.target,
     level: row.level,
     topic: row.topic,
     title: row.title,

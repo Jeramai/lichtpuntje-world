@@ -86,3 +86,18 @@
 - Visitors see only Wikimedia images; images from news sites stay behind sign-in.
 - `articles.listed` takes an article out of the public pages, the library and the reuse pool with one update.
 - The landing page lists the newest articles as links, so visitors and crawlers reach the article pages.
+
+## 2026-12-09: Spanish as a second reading language
+
+- `TARGET_LANGUAGES` is `nl` and `es`. The reader picks one as the first onboarding step and can change it in
+  Settings; a change keeps the app language the reader already sees.
+- Grammar that differs per language lives in `server/content/grammar.ts` (noun articles, word types, dictionary
+  forms, reader address, conjunction examples for the level guide) and `src/word-kinds.ts` (word type names).
+  Spanish has no separable verbs; a reflexive verb gets its infinitive with -se.
+- Dutch news feeds carry `only: "nl"`; Spanish articles come from the international feeds and Wikipedia.
+- Saved words and cards are keyed by language and lemma (IndexedDB version 3), because short words such as "de" and
+  "en" exist in both languages. The upgrade marks every older word and card as Dutch.
+- Home, practice, the warm-up and the words woven into a new article follow the current reading language; the history
+  keeps every article, each marked with its own language.
+- There is no Spanish app text: a Spanish reader sees English or Dutch screens, from their own language.
+- A push reminder uses the language of the reader's newest read article, so the cron needs no extra column.

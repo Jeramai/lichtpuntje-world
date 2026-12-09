@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Style } from "../../shared/article";
+import type { TargetLanguage } from "../../shared/languages";
 import type { SavedWord } from "../db";
 import type { useStrings } from "../i18n";
 import type { CardWord } from "../practice/cards";
@@ -15,14 +16,14 @@ const shuffled = <T,>(list: T[]) =>
     .sort((a, b) => a.order - b.order)
     .map(({ item }) => item);
 
-type Props = { t: ReturnType<typeof useStrings>; style: Style; due: StudyCard[]; words: SavedWord[] };
+type Props = { t: ReturnType<typeof useStrings>; target: TargetLanguage; style: Style; due: StudyCard[]; words: SavedWord[] };
 
-export function WarmUp({ t, style, due, words }: Props) {
+export function WarmUp({ t, target, style, due, words }: Props) {
   const review = useReview(due);
   if (review.current) return <ReviewCard t={t} style={style} review={review} />;
   const source = words.length > 0 ? "words" : "expressions";
   // Saved words load after the due cards, so a new source must start a new deck.
-  return <FreeCards key={source} cards={source === "words" ? words : EXPRESSIONS} />;
+  return <FreeCards key={source} cards={source === "words" ? words : EXPRESSIONS[target]} />;
 }
 
 function FreeCards({ cards }: { cards: CardWord[] }) {

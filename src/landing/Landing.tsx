@@ -25,14 +25,14 @@ export function Landing({ language, onStart, navigate }: { language: UiLanguage;
     <Screen title={copy.title} action={{ label: copy.start, onClick: onStart }}>
       <p className="landing-lead">{copy.lead}</p>
       <p className="hint">{copy.proof}</p>
-      <figure className="landing-sample">
+      <figure className="landing-sample" lang={sample.lang}>
         <span className="landing-sample-title">{sample.title}</span>
         <span className="landing-sample-text">
           {sample.before}
           <mark>{sample.word}</mark>
           {sample.after}
         </span>
-        <span className="landing-sample-gloss">
+        <span className="landing-sample-gloss" lang="en">
           {sample.word} <span aria-hidden="true">&rarr;</span> {sample.gloss}
         </span>
       </figure>

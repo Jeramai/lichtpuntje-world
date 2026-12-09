@@ -2,6 +2,7 @@ import type { ArticleImage } from "../shared/article";
 
 type PageArticle = {
   id: string;
+  target: string;
   level: string;
   title: string;
   paragraphs: string[][];
@@ -32,7 +33,7 @@ export function articlePage(shell: string, article: PageArticle | undefined, url
     "@context": "https://schema.org",
     "@type": "Article",
     headline: article.title,
-    inLanguage: "nl",
+    inLanguage: article.target,
     datePublished: article.created_at,
     educationalLevel: `CEFR ${article.level}`,
     isBasedOn: article.source.url,
@@ -49,7 +50,7 @@ export function articlePage(shell: string, article: PageArticle | undefined, url
     `<script type="application/ld+json">${jsonLd}</script>`,
   ].join("");
   const body = [
-    `<article lang="nl">`,
+    `<article lang="${escape(article.target)}">`,
     `<h1>${escape(article.title)}</h1>`,
     ...article.paragraphs.map((p) => `<p>${escape(p.join(" "))}</p>`),
     `<p><a href="${escape(article.source.url)}" rel="nofollow">${escape(article.source.title)}</a></p>`,

@@ -1,21 +1,21 @@
 import { useState } from "react";
 import type { Level } from "../../shared/article";
-import { type LanguageCode, TARGET_LANGUAGES } from "../../shared/languages";
+import { LANGUAGES, type LanguageCode, TARGET_LANGUAGES } from "../../shared/languages";
 import { useStrings } from "../i18n";
 import { pushSupport } from "../push";
 import { ReminderOptions } from "../ReminderOptions";
 import type { Profile } from "../session";
-import { CHOSEN_PAUSE_MS, choiceTitle, NATIVE_OPTIONS, ProfileOptions } from "./ProfileOptions";
+import { CHOSEN_PAUSE_MS, choiceTitle, ProfileOptions } from "./ProfileOptions";
 import { Screen } from "../Screen";
 
-const ALL_STEPS = ["language", "level", "style", "length", "topics", "reminder"] as const;
+const ALL_STEPS = ["target", "language", "level", "style", "length", "topics", "reminder"] as const;
 type Step = (typeof ALL_STEPS)[number];
 const BEGINNER_LEVELS: readonly Level[] = ["A1", "A2"];
 const STEPS = ALL_STEPS.filter((step) => step !== "reminder" || pushSupport() === "ok");
 
 function defaultNative(): LanguageCode {
   const device = navigator.language.slice(0, 2).toLowerCase();
-  return NATIVE_OPTIONS.find((code) => code === device) ?? "en";
+  return (Object.keys(LANGUAGES) as LanguageCode[]).find((code) => code === device) ?? "en";
 }
 
 export function Onboarding({ onDone }: { onDone: (profile: Profile) => void }) {
@@ -29,12 +29,12 @@ export function Onboarding({ onDone }: { onDone: (profile: Profile) => void }) {
     topics: [],
   }));
   const t = useStrings(draft.native);
-  const step: Step = STEPS[index] ?? "language";
+  const step: Step = STEPS[index] ?? "target";
 
   const go = (to: number) => {
     window.scrollTo(0, 0);
     if (to < STEPS.length) setIndex(to);
-    else onDone(BEGINNER_LEVELS.includes(draft.level) ? { ...draft, ui: "en" } : draft);
+    else onDone(BEGINNER_LEVELS.includes(draft.level) && draft.target === "nl" ? { ...draft, ui: "en" } : draft);
   };
 
   const change = (next: Profile) => {
@@ -47,7 +47,7 @@ export function Onboarding({ onDone }: { onDone: (profile: Profile) => void }) {
     step === "reminder" ? (
       <ReminderOptions kind="morning" t={t} onChosen={() => go(index + 1)} />
     ) : (
-      <ProfileOptions choice={step} t={t} profile={draft} onChange={change} />
+      <ProfileOptions onboarding choice={step} t={t} profile={draft} onChange={change} />
     );
   const last = index === STEPS.length - 1;
 

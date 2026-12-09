@@ -16,6 +16,7 @@ export function SettingsScreen({ profile, navigate }: { profile: Profile; naviga
   const back = () => (cameFromApp() ? window.history.back() : navigate("/", { replace: true }));
 
   const values: Record<SettingChoice, string> = {
+    target: LANGUAGES[profile.target].own,
     app: LANGUAGES[appLanguage(profile)].own,
     level: levelName(t, profile),
     style: t.styles[profile.style],

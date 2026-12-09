@@ -14,4 +14,4 @@ export function tokenize(text: string): Token[] {
   return tokens;
 }
 
-export const wordKey = (word: string) => word.toLocaleLowerCase("nl").replace(/’/g, "'");
+export const wordKey = (word: string) => word.toLowerCase().replace(/’/g, "'");

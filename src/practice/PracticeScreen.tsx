@@ -17,8 +17,8 @@ type Props = { profile: Profile; tricky: boolean; navigate: Navigate };
 export function PracticeScreen({ profile, tricky, navigate }: Props) {
   const [cards, setCards] = useState<StudyCard[]>();
   useEffect(() => {
-    void (tricky ? trickyCards(TRICKY_CARDS) : dueCards(SESSION_CARDS)).then(setCards);
-  }, [tricky]);
+    void (tricky ? trickyCards(profile.target, TRICKY_CARDS) : dueCards(profile.target, SESSION_CARDS)).then(setCards);
+  }, [tricky, profile.target]);
   if (!cards) return null;
   return <Session profile={profile} cards={cards} tricky={tricky} navigate={navigate} />;
 }
@@ -49,8 +49,8 @@ function Done({ profile, offerTricky, navigate }: { profile: Profile; offerTrick
   const streak = useStreak();
   const [tricky, setTricky] = useState(0);
   useEffect(() => {
-    if (offerTricky) void trickyCards(TRICKY_CARDS).then((list) => setTricky(list.length));
-  }, [offerTricky]);
+    if (offerTricky) void trickyCards(profile.target, TRICKY_CARDS).then((list) => setTricky(list.length));
+  }, [offerTricky, profile.target]);
 
   return (
     <Screen title={voiceOf(t, profile.style).doneTitle} action={{ label: t.home, onClick: () => goHome(navigate) }}>

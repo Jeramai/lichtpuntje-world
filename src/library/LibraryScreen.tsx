@@ -26,7 +26,7 @@ export function LibraryScreen({ profile, navigate }: { profile: Profile; navigat
           {entries.map((entry) => (
             <li key={entry.id}>
               <button type="button" className={entry.read ? "entry read" : "entry"} onClick={() => navigate(`/article/${entry.id}`)}>
-                <span className="entry-text" lang="nl">
+                <span className="entry-text" lang={profile.target}>
                   <span className="entry-topic">{t.topics[entry.topic]}</span>
                   <span className="entry-title">{entry.title}</span>
                   <span className="entry-teaser">{entry.teaser}</span>

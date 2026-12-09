@@ -16,7 +16,7 @@ type Props = {
   article: StoredArticle;
   t: ReturnType<typeof useStrings>;
   words: Map<string, SavedWord>;
-  onSave: (word: SavedWord) => void;
+  onSave: (word: Omit<SavedWord, "target">) => void;
   onRemove: (lemma: string) => void;
   onLookup: (word: CardWord) => void;
 };
@@ -34,7 +34,7 @@ export function ArticleView({ article, t, words, onSave, onRemove, onLookup }: P
   const tap = useEffectEvent((word: HTMLElement) => {
     const { w = "", s = "0", i = "0" } = word.dataset;
     const found = glossary.get(w);
-    if (found) onLookup({ ...found, sentence: sentenceOf(Number(s)), forms: formsOf(found) });
+    if (found) onLookup({ ...found, target: article.profile.target, sentence: sentenceOf(Number(s)), forms: formsOf(found) });
     setSheet({ kind: "word", word: word.textContent ?? w, key: w, sentence: Number(s), token: `${s}:${i}` });
   });
 
@@ -88,7 +88,7 @@ export function ArticleView({ article, t, words, onSave, onRemove, onLookup }: P
 
   return (
     <>
-      <article ref={root} className="article" lang="nl">
+      <article ref={root} className="article" lang={article.profile.target}>
         {article.image && (
           <figure className="article-image">
             <img src={article.image.url} alt="" />
@@ -126,6 +126,7 @@ export function ArticleView({ article, t, words, onSave, onRemove, onLookup }: P
       </article>
       {sheet?.kind === "word" && (
         <WordSheet
+          target={article.profile.target}
           word={sheet.word}
           entry={entry}
           saved={Boolean(entry && words.has(entry.lemma))}

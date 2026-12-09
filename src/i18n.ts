@@ -33,6 +33,7 @@ type Strings = {
   deleteFailed: string;
   homeScreenTitle: [string, string];
   homeScreenSteps: [string, string, string];
+  targetTitle: [string, string];
   languageTitle: [string, string];
   levelTitle: [string, string];
   styleTitle: [string, string];
@@ -117,6 +118,7 @@ const en: Strings = {
   deleteFailed: "The account is not deleted. Try again.",
   homeScreenTitle: ["Add to", "Home Screen"],
   homeScreenSteps: ["Tap the Share button below.", "Choose “Add to Home Screen”.", "Open Lichtpuntje from your Home Screen."],
+  targetTitle: ["Reading", "language"],
   languageTitle: ["Your", "language"],
   levelTitle: ["Your", "level"],
   styleTitle: ["Writing", "style"],
@@ -129,7 +131,14 @@ const en: Strings = {
   libraryEmpty: "There are no articles at your level yet.",
   libraryFailed: "Lichtpuntje cannot open the library now. Try again later.",
   appTitle: ["App", "language"],
-  choiceNames: { app: "App language", level: "Level", style: "Writing style", length: "Article length", topics: "Favourite topics" },
+  choiceNames: {
+    target: "Reading language",
+    app: "App language",
+    level: "Level",
+    style: "Writing style",
+    length: "Article length",
+    topics: "Favourite topics",
+  },
   reminderNames: { morning: "Morning message", evening: "Evening message" },
   reminderOff: "No message",
   reminderFailed: "Lichtpuntje cannot send notifications to this phone. Check the notification settings of your phone.",
@@ -219,6 +228,7 @@ const nl: Strings = {
   deleteFailed: "Het account is niet verwijderd. Probeer het opnieuw.",
   homeScreenTitle: ["Zet op je", "beginscherm"],
   homeScreenSteps: ["Tik hieronder op de deelknop.", "Kies “Zet op beginscherm”.", "Open Lichtpuntje vanaf je beginscherm."],
+  targetTitle: ["Lees", "taal"],
   languageTitle: ["Jouw", "taal"],
   levelTitle: ["Jouw", "niveau"],
   styleTitle: ["Schrijf", "stijl"],
@@ -231,7 +241,14 @@ const nl: Strings = {
   libraryEmpty: "Er zijn nog geen artikelen op jouw niveau.",
   libraryFailed: "Lichtpuntje kan de bibliotheek nu niet openen. Probeer het later opnieuw.",
   appTitle: ["Taal van", "de app"],
-  choiceNames: { app: "Taal van de app", level: "Niveau", style: "Schrijfstijl", length: "Artikellengte", topics: "Onderwerpen" },
+  choiceNames: {
+    target: "Leestaal",
+    app: "Taal van de app",
+    level: "Niveau",
+    style: "Schrijfstijl",
+    length: "Artikellengte",
+    topics: "Onderwerpen",
+  },
   reminderNames: { morning: "Ochtendbericht", evening: "Avondbericht" },
   reminderOff: "Geen bericht",
   reminderFailed: "Lichtpuntje kan geen meldingen sturen naar deze telefoon. Kijk bij de instellingen voor meldingen van je telefoon.",

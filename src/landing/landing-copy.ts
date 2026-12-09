@@ -1,11 +1,11 @@
-import type { UiLanguage } from "../../shared/languages";
+import type { TargetLanguage, UiLanguage } from "../../shared/languages";
 
 type LandingCopy = {
   title: [string, string];
   lead: string;
   proof: string;
   start: string;
-  sample: { title: string; before: string; word: string; after: string; gloss: string };
+  sample: { lang: TargetLanguage; title: string; before: string; word: string; after: string; gloss: string };
   newestHeading: string;
   readMore: string;
   stepsHeading: string;
@@ -17,16 +17,17 @@ type LandingCopy = {
 
 export const LANDING: Record<UiLanguage, LandingCopy> = {
   en: {
-    title: ["Read Dutch", "at your level"],
-    lead: "Every day, Lichtpuntje turns real news into three short Dutch articles at your level. Tap a word for help, then practise the words you keep.",
+    title: ["Read Spanish or Dutch", "at your level"],
+    lead: "Every day, Lichtpuntje turns real news into three short Spanish or Dutch articles at your level. Tap a word for help, then practise the words you keep.",
     proof: "Free, with no ads.",
     start: "Start reading",
     sample: {
-      title: "Goed nieuws voor de blauwe vinvis",
-      before: "Er zwemmen weer meer ",
-      word: "vinvissen",
-      after: " in de oceaan.",
-      gloss: "fin whales",
+      lang: "es",
+      title: "Buenas noticias para la ballena azul",
+      before: "Cada año nadan más ",
+      word: "ballenas",
+      after: " en el océano.",
+      gloss: "whales",
     },
     newestHeading: "Read one now",
     readMore: "Read more",
@@ -40,11 +41,11 @@ export const LANDING: Record<UiLanguage, LandingCopy> = {
     faq: [
       {
         question: "Who is it for?",
-        answer: "Adults who learn Dutch and want real reading practice between lessons.",
+        answer: "Adults who learn Spanish or Dutch and want real reading practice between lessons.",
       },
       {
         question: "Which languages explain the words?",
-        answer: "English, German, French, Spanish, Italian, Portuguese, Polish, Turkish or Ukrainian.",
+        answer: "English, Dutch, German, French, Spanish, Italian, Portuguese, Polish, Turkish or Ukrainian.",
       },
       {
         question: "Do I need to install it?",
@@ -62,11 +63,12 @@ export const LANDING: Record<UiLanguage, LandingCopy> = {
     privacy: "Privacy",
   },
   nl: {
-    title: ["Lees Nederlands", "op jouw niveau"],
-    lead: "Lichtpuntje maakt van echt nieuws elke dag drie korte Nederlandse artikelen op jouw niveau. Tik op een woord voor hulp en oefen daarna de woorden die je bewaart.",
+    title: ["Lees Spaans of Nederlands", "op jouw niveau"],
+    lead: "Lichtpuntje maakt van echt nieuws elke dag drie korte artikelen in het Spaans of Nederlands, op jouw niveau. Tik op een woord voor hulp en oefen daarna de woorden die je bewaart.",
     proof: "Gratis, zonder advertenties.",
     start: "Begin met lezen",
     sample: {
+      lang: "nl",
       title: "Goed nieuws voor de blauwe vinvis",
       before: "Er zwemmen weer meer ",
       word: "vinvissen",
@@ -85,11 +87,11 @@ export const LANDING: Record<UiLanguage, LandingCopy> = {
     faq: [
       {
         question: "Voor wie is het?",
-        answer: "Volwassenen die Nederlands leren en tussen de lessen echt willen lezen.",
+        answer: "Volwassenen die Spaans of Nederlands leren en tussen de lessen echt willen lezen.",
       },
       {
         question: "In welke talen leggen de woorden het uit?",
-        answer: "Engels, Duits, Frans, Spaans, Italiaans, Portugees, Pools, Turks of Oekraïens.",
+        answer: "Engels, Nederlands, Duits, Frans, Spaans, Italiaans, Portugees, Pools, Turks of Oekraïens.",
       },
       {
         question: "Moet ik iets installeren?",

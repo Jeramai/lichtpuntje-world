@@ -20,9 +20,10 @@ type Props = { profile: Profile; onProfile: (profile: Profile) => void; source: 
 export function ArticleScreen({ profile, onProfile, source, navigate }: Props) {
   const t = useStrings(appLanguage(profile));
   const { article, status, retry, mark } = useArticle(profile, source);
-  const { words, save, remove } = useSavedWords();
+  const target = article?.profile.target ?? profile.target;
+  const { words, save, remove } = useSavedWords(target);
   const [lookups, setLookups] = useState(0);
-  const due = useDueCards(lookups);
+  const due = useDueCards(target, lookups);
   const [readToday, setReadToday] = useState(0);
   const [ideaRead, setIdeaRead] = useState(false);
   const [newLevel, setNewLevel] = useState<Level>();
@@ -33,7 +34,10 @@ export function ArticleScreen({ profile, onProfile, source, navigate }: Props) {
   const vote = async (feel: Feel) => {
     if (!article) return;
     await mark({ feel: article.feel === feel ? undefined : feel });
-    const level = nudgedLevel(profile.level, await allArticles());
+    const level = nudgedLevel(
+      profile.level,
+      (await allArticles()).filter((a) => a.profile.target === profile.target),
+    );
     if (!level) return;
     onProfile({ ...profile, level });
     setNewLevel(level);
@@ -73,7 +77,7 @@ export function ArticleScreen({ profile, onProfile, source, navigate }: Props) {
         ) : (
           <progress className="writing" aria-label={t.writingTitle.join(" ")} />
         )}
-        {due && <WarmUp t={t} style={profile.style} due={due} words={[...words.values()]} />}
+        {due && <WarmUp t={t} target={target} style={profile.style} due={due} words={[...words.values()]} />}
       </Screen>
     );
   }

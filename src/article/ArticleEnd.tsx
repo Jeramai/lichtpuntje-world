@@ -18,7 +18,7 @@ type Props = {
 function nextStep({ article, t, readToday, ideaRead }: Props) {
   if (readToday >= DAILY_ARTICLES) return undefined;
   if (article.liked && article.followUp && !ideaRead) {
-    return { label: article.followUp.idea, lang: "nl", to: `/read?topic=${article.topic}&follow=${article.id}` };
+    return { label: article.followUp.idea, lang: article.profile.target, to: `/read?topic=${article.topic}&follow=${article.id}` };
   }
   return { label: t.oneMore, lang: undefined, to: "/topics" };
 }

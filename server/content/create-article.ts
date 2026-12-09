@@ -1,6 +1,7 @@
 import type { ArticleEvent, ArticleImage, ArticleRequest, FollowUp, Topic } from "../../shared/article";
+import type { TargetLanguage } from "../../shared/languages";
 import type { Usage } from "../ai/gemini";
-import { TOPIC_SOURCES } from "./feeds";
+import { topicSources } from "./feeds";
 import { readPage } from "./page-text";
 import { pickItem } from "./pick";
 import { readFeed } from "./rss";
@@ -11,8 +12,10 @@ import { writeArticle } from "./write";
 
 const MIN_SOURCE_CHARS = 300;
 
-async function readItems(topic: Topic) {
-  const lists = await Promise.all(TOPIC_SOURCES[topic].map((s) => (s.kind === "rss" ? readFeed(s.url) : readDidYouKnow()).catch(() => [])));
+async function readItems(topic: Topic, target: TargetLanguage) {
+  const lists = await Promise.all(
+    topicSources(topic, target).map((s) => (s.kind === "rss" ? readFeed(s.url) : readDidYouKnow()).catch(() => [])),
+  );
   return lists.flat();
 }
 
@@ -40,7 +43,7 @@ const usableFollowUp = (followUp: FollowUp | undefined) => (followUp?.subject.tr
 async function chooseItem(apiKey: string, req: ArticleRequest, subject: string | undefined) {
   const page = subject ? await findWikipediaPage(subject, MIN_SOURCE_CHARS).catch(() => undefined) : undefined;
   if (page && !req.skipUrls?.includes(page.url)) return { item: page, reason: "follow-up", usage: [] };
-  const picked = await pickItem(apiKey, req.topic, await readItems(req.topic), req.skipUrls);
+  const picked = await pickItem(apiKey, req.topic, await readItems(req.topic, req.profile.target), req.skipUrls);
   return { ...picked, usage: [picked.usage] };
 }
 

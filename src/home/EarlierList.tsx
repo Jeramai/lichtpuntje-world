@@ -34,7 +34,7 @@ export function EarlierList({ articles, t, onOpen }: Props) {
                       <span className="entry-number">{date.getDate()}</span>
                       <span>{date.toLocaleDateString(t.locale, { weekday: "short" })}</span>
                     </span>
-                    <span className="entry-text" lang="nl">
+                    <span className="entry-text" lang={article.profile.target}>
                       <span className="entry-title">{article.title}</span>
                       <span className="entry-teaser">{firstSentence(article)}</span>
                     </span>

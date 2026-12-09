@@ -12,8 +12,9 @@ export const LANGUAGES = {
 } as const;
 export type LanguageCode = keyof typeof LANGUAGES;
 
-export const TARGET_LANGUAGES = ["nl"] as const satisfies readonly LanguageCode[];
+export const TARGET_LANGUAGES = ["nl", "es"] as const satisfies readonly LanguageCode[];
 export type TargetLanguage = (typeof TARGET_LANGUAGES)[number];
+export const TARGET_LOCALES: Record<TargetLanguage, string> = { nl: "nl-NL", es: "es-ES" };
 
 // Screen text exists only in these languages.
 export const UI_LANGUAGES = ["nl", "en"] as const satisfies readonly LanguageCode[];

@@ -6,9 +6,10 @@ type Props<T extends string> = {
   selected: readonly T[];
   onToggle: (value: T) => void;
   multiple?: boolean;
+  sampleLang?: string;
 };
 
-export function OptionList<T extends string>({ label, options, selected, onToggle, multiple = false }: Props<T>) {
+export function OptionList<T extends string>({ label, options, selected, onToggle, multiple = false, sampleLang }: Props<T>) {
   const mark = multiple ? "✓" : "→";
   return (
     <ul className="options" role={multiple ? "group" : "radiogroup"} aria-label={label}>
@@ -28,7 +29,7 @@ export function OptionList<T extends string>({ label, options, selected, onToggl
                 <span className="option-label">{option.label}</span>
                 {option.sub && <span className="option-sub">{option.sub}</span>}
                 {option.sample && (
-                  <span className="option-sample" lang="nl">
+                  <span className="option-sample" lang={sampleLang}>
                     {option.sample}
                   </span>
                 )}

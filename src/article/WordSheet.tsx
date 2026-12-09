@@ -1,9 +1,11 @@
 import type { GlossaryEntry } from "../../shared/article";
+import type { TargetLanguage } from "../../shared/languages";
 import type { useStrings } from "../i18n";
 import { Lemma } from "../Lemma";
 import { kindName } from "../word-kinds";
 
 type Props = {
+  target: TargetLanguage;
   word: string;
   entry?: GlossaryEntry;
   saved: boolean;
@@ -12,21 +14,21 @@ type Props = {
   onClose: () => void;
 };
 
-export function WordSheet({ word, entry, saved, t, onToggleSave, onClose }: Props) {
-  const kind = kindName(entry?.kind);
+export function WordSheet({ target, word, entry, saved, t, onToggleSave, onClose }: Props) {
+  const kind = kindName(target, entry?.kind);
   return (
     <dialog open className="sheet" aria-label={entry?.lemma ?? word}>
-      <div className="sheet-word" lang="nl">
+      <div className="sheet-word" lang={target}>
         {entry ? <Lemma lemma={entry.lemma} article={entry.article} /> : word}
       </div>
       {kind && (
-        <div className="word-kind" lang="nl">
+        <div className="word-kind" lang={target}>
           {kind}
         </div>
       )}
       <div className="sheet-translation">{entry?.translation ?? "…"}</div>
       {entry?.meaning && (
-        <p className="sheet-meaning" lang="nl">
+        <p className="sheet-meaning" lang={target}>
           {entry.meaning}
         </p>
       )}
