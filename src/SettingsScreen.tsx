@@ -1,6 +1,6 @@
 import { type ChangeEvent, useEffect, useState } from "react";
 import { LANGUAGES } from "../shared/languages";
-import { deleteAccount, signOut } from "./account";
+import { AccountOptions } from "./AccountOptions";
 import { backupFile, restoreBackup, shareFile } from "./backup";
 import { useStrings } from "./i18n";
 import { levelName, type SettingChoice } from "./onboarding/ProfileOptions";
@@ -19,7 +19,6 @@ export function SettingsScreen({ profile, navigate }: { profile: Profile; naviga
   const [failed, setFailed] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const [picker, setPicker] = useState<HTMLInputElement | null>(null);
-  const [deleting, setDeleting] = useState<"ask" | "busy" | "failed" | null>(null);
   const back = () => (cameFromApp() ? window.history.back() : navigate("/", { replace: true }));
 
   useEffect(() => {
@@ -64,11 +63,6 @@ export function SettingsScreen({ profile, navigate }: { profile: Profile; naviga
     { label: t.privacy, onClick: () => navigate("/privacy") },
   ];
 
-  const confirmDelete = () => {
-    setDeleting("busy");
-    deleteAccount().catch(() => setDeleting("failed"));
-  };
-
   return (
     <Screen title={t.settingsTitle} back={{ label: t.back, onClick: back }}>
       <ul className="options">
@@ -89,23 +83,7 @@ export function SettingsScreen({ profile, navigate }: { profile: Profile; naviga
       <input ref={setPicker} type="file" accept="application/json,.json" hidden onChange={restore} />
       {saveFailed && <p className="hint">{t.backupFailed}</p>}
       {failed && <p className="hint">{t.notABackup}</p>}
-      <div className="account-actions">
-        <button type="button" className="bare" onClick={() => void signOut()}>
-          {t.signOut}
-        </button>
-        {deleting ? (
-          <>
-            <p className="hint">{deleting === "failed" ? t.deleteFailed : t.deleteWarning}</p>
-            <button type="button" className="bare danger" disabled={deleting === "busy"} onClick={confirmDelete}>
-              {t.deleteConfirm}
-            </button>
-          </>
-        ) : (
-          <button type="button" className="bare" onClick={() => setDeleting("ask")}>
-            {t.deleteAccount}
-          </button>
-        )}
-      </div>
+      <AccountOptions t={t} />
     </Screen>
   );
 }

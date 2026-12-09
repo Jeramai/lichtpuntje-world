@@ -772,22 +772,27 @@ p {
   opacity: 0.4;
 }
 
-.account-actions {
+.account-options {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ink);
+}
+.option.danger .option-label,
+.option.danger .mark {
+  color: var(--accent-strong);
+}
+.option .mark svg {
+  display: block;
+  margin-left: auto;
+}
+.delete-confirm {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: 16px;
-  margin-top: 40px;
+  padding: 8px 0 16px;
 }
-.account-actions .bare {
-  min-height: 44px;
-  font-weight: 500;
-}
-.account-actions .hint {
+.delete-confirm .hint {
   margin: 0;
-}
-.danger {
-  color: var(--accent-strong);
 }
 
 .landing-lead {
