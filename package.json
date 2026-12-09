@@ -14,6 +14,7 @@
     "deadcode": "knip",
     "doctor": "react-doctor --no-telemetry --no-supply-chain --no-warnings --blocking error -y",
     "vapid": "bun scripts/vapid-keys.ts",
+    "seed": "bun scripts/seed-articles.ts",
     "icons": "bun scripts/icons.ts",
     "cron:deploy": "wrangler deploy --config cron/wrangler.jsonc"
   },

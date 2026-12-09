@@ -31,6 +31,7 @@ import {
   sitemapEntries,
   storeImage,
   textOf,
+  usedSources,
   visitorArticle,
 } from "./library";
 import { readEnv } from "./env";
@@ -150,7 +151,9 @@ app.post("/api/article", async (c) => {
         return;
       }
       const id = randomUUID();
-      for await (const step of streamArticle(env.GEMINI_API_KEY, req, id, subject)) {
+      const used = await usedSources(backend, req.profile.target, req.profile.level);
+      const fresh = { ...req, skipUrls: [...(req.skipUrls ?? []), ...used] };
+      for await (const step of streamArticle(env.GEMINI_API_KEY, fresh, id, subject)) {
         console.log("article step", step.event.type, JSON.stringify(step.usage));
         const { event } = step;
         if (event.type === "text") {

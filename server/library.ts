@@ -56,7 +56,7 @@ export const textOf = (row: ArticleRow, native: LanguageCode, createdAt = row.cr
   followUp: row.follow_up ?? undefined,
 });
 
-export async function storeArticle(env: Env, id: string, authorId: string, text: ArticleText) {
+export async function storeArticle(env: Env, id: string, authorId: string | null, text: ArticleText) {
   const { error } = await asServer(env)
     .from("articles")
     .insert({
@@ -104,6 +104,13 @@ export async function findGloss(backend: UserClient, id: string, native: Languag
 // The follow-up subject comes from the stored article, so a client cannot steer Gemini with its own text.
 export async function followUpSubject(backend: UserClient, id: string | undefined) {
   return id ? (await findArticle(backend, id))?.follow_up?.subject : undefined;
+}
+
+// One source makes one article per level; other levels may retell it.
+export async function usedSources(client: UserClient, target: TargetLanguage, level: Level) {
+  const { data, error } = await client.from("articles").select("source").eq("target", target).eq("level", level);
+  if (error) throw fail("used sources read", error);
+  return (data as { source: { url: string } }[]).map((row) => row.source.url);
 }
 
 export async function findUnread(backend: UserClient, req: ArticleRequest) {
