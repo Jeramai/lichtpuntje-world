@@ -9,3 +9,4 @@ amplify.local.json
 
 /amplify.local.json
 build
+.dev.vars
