@@ -1,8 +1,8 @@
 import { LENGTHS, LEVELS, STYLES, type Topic, type WritingProfile } from "./article";
 import { isOneOf } from "./is-one-of";
-import { LANGUAGES, TARGET_LANGUAGES, type UiLanguage } from "./languages";
+import { LANGUAGES, TARGET_LANGUAGES } from "./languages";
 
-export type AppProfile = WritingProfile & { topics: Topic[]; ui?: UiLanguage };
+export type AppProfile = WritingProfile & { topics: Topic[] };
 
 export function parseProfile(profile: unknown): WritingProfile | null {
   const p = (profile ?? {}) as Record<string, unknown>;

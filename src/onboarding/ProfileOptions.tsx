@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 import { LENGTHS, LEVELS, type Length, STYLES, type Style, type Topic, TOPICS } from "../../shared/article";
-import { LANGUAGES, type LanguageCode, TARGET_LANGUAGES, type TargetLanguage, UI_LANGUAGES } from "../../shared/languages";
+import { LANGUAGES, type LanguageCode, TARGET_LANGUAGES, type TargetLanguage } from "../../shared/languages";
 import type { useStrings } from "../i18n";
-import { appLanguage, type Profile } from "../session";
+import type { Profile } from "../session";
 import { OptionList } from "./OptionList";
 
 type Strings = ReturnType<typeof useStrings>;
 
-export type ProfileChoice = "target" | "language" | "app" | "level" | "style" | "length" | "topics";
-export const SETTING_CHOICES = ["target", "app", "level", "style", "length", "topics"] as const;
+export type ProfileChoice = "target" | "language" | "level" | "style" | "length" | "topics";
+export const SETTING_CHOICES = ["target", "language", "level", "style", "length", "topics"] as const;
 export type SettingChoice = (typeof SETTING_CHOICES)[number];
 
 export const CHOSEN_PAUSE_MS = 180;
@@ -33,7 +33,6 @@ export const choiceTitle = (t: Strings, choice: ProfileChoice) =>
   ({
     target: t.targetTitle,
     language: t.languageTitle,
-    app: t.appTitle,
     level: t.levelTitle,
     style: t.styleTitle,
     length: t.lengthTitle,
@@ -56,14 +55,9 @@ export function ProfileOptions({ choice, t, profile, onChange, onboarding = fals
       topics: profile.topics.includes(topic) ? profile.topics.filter((x) => x !== topic) : [...profile.topics, topic],
     });
 
-  // A new target never changes the screens a reader already sees, and needs a native language to translate into.
+  // A reader whose own language becomes the target needs another language to translate into.
   const pickTarget = (target: TargetLanguage) =>
-    onChange({
-      ...profile,
-      target,
-      native: profile.native === target ? "en" : profile.native,
-      ui: onboarding ? profile.ui : appLanguage(profile),
-    });
+    onChange({ ...profile, target, native: profile.native === target ? "en" : profile.native });
 
   const lists: Record<ProfileChoice, () => ReactNode> = {
     target: () => (
@@ -83,14 +77,6 @@ export function ProfileOptions({ choice, t, profile, onChange, onboarding = fals
         options={nativeOptions(profile.target).map((code) => ({ value: code, label: LANGUAGES[code].own }))}
         selected={[profile.native]}
         onToggle={pick("native")}
-      />
-    ),
-    app: () => (
-      <OptionList
-        label={label}
-        options={UI_LANGUAGES.map((code) => ({ value: code, label: LANGUAGES[code].own }))}
-        selected={[appLanguage(profile)]}
-        onToggle={pick("ui")}
       />
     ),
     level: () => (

@@ -1,4 +1,4 @@
-import type { UiLanguage } from "../../shared/languages";
+import type { LanguageCode } from "../../shared/languages";
 import { useStrings } from "../i18n";
 import { Screen } from "../Screen";
 
@@ -10,7 +10,7 @@ function ShareIcon() {
   );
 }
 
-export function HomeScreenSteps({ language }: { language: UiLanguage }) {
+export function HomeScreenSteps({ language }: { language: LanguageCode }) {
   const t = useStrings(language);
   const [share, add, open] = t.homeScreenSteps;
   return (

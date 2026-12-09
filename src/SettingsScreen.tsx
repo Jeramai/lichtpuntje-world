@@ -17,7 +17,7 @@ export function SettingsScreen({ profile, navigate }: { profile: Profile; naviga
 
   const values: Record<SettingChoice, string> = {
     target: LANGUAGES[profile.target].own,
-    app: LANGUAGES[appLanguage(profile)].own,
+    language: LANGUAGES[profile.native].own,
     level: levelName(t, profile),
     style: t.styles[profile.style],
     length: t.lengths[profile.length],

@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { backend } from "../backend";
-import type { UiLanguage } from "../../shared/languages";
+import type { LanguageCode } from "../../shared/languages";
 import { type SignInError, useStrings } from "../i18n";
 import { Eye } from "../Eye";
 import { Screen } from "../Screen";
@@ -24,7 +24,7 @@ export const SIGN_IN_PATH = "/sign-in";
 const callbackURL = () => `${location.origin}${SIGN_IN_PATH}?verified`;
 const cameFromLink = () => new URLSearchParams(location.search).has("verified");
 
-export function SignIn({ language }: { language: UiLanguage }) {
+export function SignIn({ language }: { language: LanguageCode }) {
   const t = useStrings(language);
   const emailId = useId();
   const passwordId = useId();

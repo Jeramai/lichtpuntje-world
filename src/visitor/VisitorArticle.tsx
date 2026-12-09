@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { UiLanguage } from "../../shared/languages";
+import type { LanguageCode } from "../../shared/languages";
 import { ArticleView } from "../article/ArticleView";
 import type { SavedWord, StoredArticle } from "../db";
 import { useStrings } from "../i18n";
@@ -12,7 +12,7 @@ import { fetchVisitorArticle } from "./visitor-api";
 
 const NO_WORDS = new Map<string, SavedWord>();
 
-type Props = { id: string; language: UiLanguage; startLabel: string; navigate: Navigate };
+type Props = { id: string; language: LanguageCode; startLabel: string; navigate: Navigate };
 
 export function VisitorArticle({ id, language, startLabel, navigate }: Props) {
   const t = useStrings(language);

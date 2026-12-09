@@ -1,18 +1,17 @@
 import { useEffect, useState } from "react";
 import type { NewestEntry } from "../../shared/article";
-import type { UiLanguage } from "../../shared/languages";
-import { useStrings } from "../i18n";
+import type { LanguageCode } from "../../shared/languages";
+import { LOCALES, useStrings } from "../i18n";
 import type { Navigate } from "../router";
 import { Screen } from "../Screen";
 import { NewestList } from "../visitor/NewestList";
 import { fetchNewest } from "../visitor/visitor-api";
-import { LANDING } from "./landing-copy";
 
 const LANDING_SIZE = 3;
 
-export function Landing({ language, onStart, navigate }: { language: UiLanguage; onStart: () => void; navigate: Navigate }) {
+export function Landing({ language, onStart, navigate }: { language: LanguageCode; onStart: () => void; navigate: Navigate }) {
   const t = useStrings(language);
-  const copy = LANDING[language];
+  const copy = LOCALES[language].landing;
   const [newest, setNewest] = useState<NewestEntry[]>([]);
 
   useEffect(() => {
@@ -32,7 +31,7 @@ export function Landing({ language, onStart, navigate }: { language: UiLanguage;
           <mark>{sample.word}</mark>
           {sample.after}
         </span>
-        <span className="landing-sample-gloss" lang="en">
+        <span className="landing-sample-gloss">
           {sample.word} <span aria-hidden="true">&rarr;</span> {sample.gloss}
         </span>
       </figure>

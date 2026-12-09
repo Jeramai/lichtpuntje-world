@@ -16,9 +16,8 @@ import { SettingsScreen } from "./SettingsScreen";
 import { goHome, HomeLink, type Navigate, useRoute } from "./router";
 import { useToday } from "./useToday";
 import { appLanguage, hasSession, loadProfile, onSignedIn, type Profile, saveProfile } from "./session";
-import { deviceLanguage } from "./i18n";
+import { deviceLanguage, LOCALES } from "./i18n";
 import { Landing } from "./landing/Landing";
-import { LANDING } from "./landing/landing-copy";
 import { VisitorArticle } from "./visitor/VisitorArticle";
 import { VisitorLibrary } from "./visitor/VisitorLibrary";
 import { LibraryScreen } from "./library/LibraryScreen";
@@ -75,11 +74,16 @@ export function App() {
   const visitorArticleId = pathname.match(ARTICLE_PATH)?.[1];
   if (!signedIn && pathname === "/library") {
     return (
-      <VisitorLibrary language={language} startLabel={LANDING[language].start} onStart={() => navigate(SIGN_IN_PATH)} navigate={navigate} />
+      <VisitorLibrary
+        language={language}
+        startLabel={LOCALES[language].landing.start}
+        onStart={() => navigate(SIGN_IN_PATH)}
+        navigate={navigate}
+      />
     );
   }
   if (!signedIn && visitorArticleId) {
-    return <VisitorArticle id={visitorArticleId} language={language} startLabel={LANDING[language].start} navigate={navigate} />;
+    return <VisitorArticle id={visitorArticleId} language={language} startLabel={LOCALES[language].landing.start} navigate={navigate} />;
   }
   if (!signedIn && pathname !== SIGN_IN_PATH && !isStandalone()) {
     return <Landing language={language} onStart={() => navigate(SIGN_IN_PATH)} navigate={navigate} />;

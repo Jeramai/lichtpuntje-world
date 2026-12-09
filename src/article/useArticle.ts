@@ -24,11 +24,12 @@ async function recentSourceUrls(target: TargetLanguage) {
 }
 
 // An article from the library or another device is not on this device yet; opening it counts as a read.
+// A local copy with word help in an earlier own language is replaced, but still opens offline.
 async function openArticle(id: string, native: WritingProfile["native"]) {
   const local = await getArticle(id);
-  if (local) return local;
+  if (local?.profile.native === native) return local;
   const copy = await fetchCopy(id, native).catch(() => undefined);
-  if (!copy) return undefined;
+  if (!copy) return local;
   const stored = storedFrom(copy.readAt ? copy : { ...copy, article: { ...copy.article, createdAt: new Date().toISOString() } });
   await putArticle(stored);
   if (!copy.readAt) {
@@ -54,7 +55,7 @@ export function useArticle(profile: WritingProfile, source: ArticleSource) {
 
   const finishGloss = useCallback(
     async (stored: StoredArticle) => {
-      const gloss = await requestGloss(profile, stored.id, textOf(stored)).catch(() => null);
+      const gloss = await requestGloss({ ...stored.profile, native: profile.native }, stored.id, textOf(stored)).catch(() => null);
       if (gloss) void save({ ...assembleArticle(textOf(stored), gloss, stored.image), id: stored.id, complete: true });
     },
     [profile, save],

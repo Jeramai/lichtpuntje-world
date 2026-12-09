@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { NewestEntry } from "../../shared/article";
-import type { UiLanguage } from "../../shared/languages";
+import type { LanguageCode } from "../../shared/languages";
 import { useStrings } from "../i18n";
 import { cameFromApp, type Navigate } from "../router";
 import { Screen } from "../Screen";
@@ -9,7 +9,7 @@ import { fetchNewest } from "./visitor-api";
 
 const LIBRARY_SIZE = 60;
 
-type Props = { language: UiLanguage; startLabel: string; onStart: () => void; navigate: Navigate };
+type Props = { language: LanguageCode; startLabel: string; onStart: () => void; navigate: Navigate };
 
 export function VisitorLibrary({ language, startLabel, onStart, navigate }: Props) {
   const t = useStrings(language);

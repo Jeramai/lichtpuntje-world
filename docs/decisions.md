@@ -90,7 +90,7 @@
 ## 2026-12-09: Spanish as a second reading language
 
 - `TARGET_LANGUAGES` is `nl` and `es`. The reader picks one as the first onboarding step and can change it in
-  Settings; a change keeps the app language the reader already sees.
+  Settings.
 - Grammar that differs per language lives in `server/content/grammar.ts` (noun articles, word types, dictionary
   forms, reader address, conjunction examples for the level guide) and `src/word-kinds.ts` (word type names).
   Spanish has no separable verbs; a reflexive verb gets its infinitive with -se.
@@ -99,5 +99,12 @@
   "en" exist in both languages. The upgrade marks every older word and card as Dutch.
 - Home, practice, the warm-up and the words woven into a new article follow the current reading language; the history
   keeps every article, each marked with its own language.
-- There is no Spanish app text: a Spanish reader sees English or Dutch screens, from their own language.
 - A push reminder uses the language of the reader's newest read article, so the cron needs no extra column.
+
+## 2026-12-09: One own language for screens and word help
+
+- The reader's own language (`native`) now also sets the screens; the separate app language and the beginner rule
+  that forced English screens are gone. A stored profile with an old `ui` field ignores it.
+- Every native language has its own file in `src/locales/` with the app strings, the landing page and the privacy
+  page, typed by `Locale`. Visitors get the language of their device, else English.
+- Dutch learners no longer see Dutch screens: the own language can never be the language they read.

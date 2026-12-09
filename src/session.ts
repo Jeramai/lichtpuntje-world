@@ -1,17 +1,10 @@
-import { isOneOf } from "../shared/is-one-of";
-import { UI_LANGUAGES, type UiLanguage } from "../shared/languages";
 import type { AppProfile } from "../shared/profile";
 import { backend } from "./backend";
 
 export type Profile = AppProfile;
 
-// Without a choice, screens use the language read, else the reader's own language, else English.
-export function appLanguage(profile: Profile): UiLanguage {
-  if (profile.ui) return profile.ui;
-  if (isOneOf(UI_LANGUAGES, profile.target)) return profile.target;
-  if (isOneOf(UI_LANGUAGES, profile.native)) return profile.native;
-  return "en";
-}
+// The screens and the word help both use the reader's own language.
+export const appLanguage = (profile: Profile) => profile.native;
 
 const PROFILE_KEY = "lichtpuntje.profile";
 

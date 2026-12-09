@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { Level } from "../../shared/article";
 import { LANGUAGES, type LanguageCode, TARGET_LANGUAGES } from "../../shared/languages";
 import { useStrings } from "../i18n";
 import { pushSupport } from "../push";
@@ -10,7 +9,6 @@ import { Screen } from "../Screen";
 
 const ALL_STEPS = ["target", "language", "level", "style", "length", "topics", "reminder"] as const;
 type Step = (typeof ALL_STEPS)[number];
-const BEGINNER_LEVELS: readonly Level[] = ["A1", "A2"];
 const STEPS = ALL_STEPS.filter((step) => step !== "reminder" || pushSupport() === "ok");
 
 function defaultNative(): LanguageCode {
@@ -34,7 +32,7 @@ export function Onboarding({ onDone }: { onDone: (profile: Profile) => void }) {
   const go = (to: number) => {
     window.scrollTo(0, 0);
     if (to < STEPS.length) setIndex(to);
-    else onDone(BEGINNER_LEVELS.includes(draft.level) && draft.target === "nl" ? { ...draft, ui: "en" } : draft);
+    else onDone(draft);
   };
 
   const change = (next: Profile) => {

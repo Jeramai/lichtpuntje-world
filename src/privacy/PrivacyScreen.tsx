@@ -1,12 +1,12 @@
-import type { UiLanguage } from "../../shared/languages";
-import { useStrings } from "../i18n";
+import type { LanguageCode } from "../../shared/languages";
+import { LOCALES, useStrings } from "../i18n";
 import { cameFromApp, type Navigate } from "../router";
 import { Screen } from "../Screen";
-import { CONTACT, PRIVACY } from "./privacy-copy";
+import { CONTACT } from "./contact";
 
-export function PrivacyScreen({ language, navigate }: { language: UiLanguage; navigate: Navigate }) {
+export function PrivacyScreen({ language, navigate }: { language: LanguageCode; navigate: Navigate }) {
   const t = useStrings(language);
-  const copy = PRIVACY[language];
+  const copy = LOCALES[language].privacy;
   const back = () => (cameFromApp() ? window.history.back() : navigate("/", { replace: true }));
   return (
     <Screen title={copy.title} back={{ label: t.back, onClick: back }}>

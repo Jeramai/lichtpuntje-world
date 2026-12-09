@@ -44,7 +44,7 @@ export async function syncHistory(native: LanguageCode) {
   for (const copy of await json<LibraryArticle[]>(`/api/history?native=${native}`)) {
     const local = await getArticle(copy.id);
     const remote = storedFrom(copy);
-    if (!local || (!local.complete && remote.complete)) await putArticle(remote);
+    if (!local || local.profile.native !== native || (!local.complete && remote.complete)) await putArticle(remote);
     else if (Boolean(local.liked) !== Boolean(remote.liked) || local.feel !== remote.feel)
       await putArticle({ ...local, liked: remote.liked, feel: remote.feel });
   }

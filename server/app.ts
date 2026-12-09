@@ -197,7 +197,9 @@ app.post("/api/article/gloss", async (c) => {
   await countUse(env, "glosses", c.get("userId"), c.get("day"));
   const article = row ? { title: row.title, imageQuery: "", paragraphs: row.paragraphs } : req.article;
   if (!article) return c.json({ error: "invalid gloss request" }, 400);
-  const gloss = await glossArticle(env.GEMINI_API_KEY, req.profile, article);
+  // A stored article keeps its own language and level; only the native language comes from the reader.
+  const profile = row ? textOf(row, req.profile.native).profile : req.profile;
+  const gloss = await glossArticle(env.GEMINI_API_KEY, profile, article);
   console.log("gloss retry", JSON.stringify(gloss.usage));
   if (row) await storeGloss(env, row.id, req.profile.native, gloss.data);
   return c.json(gloss.data);
