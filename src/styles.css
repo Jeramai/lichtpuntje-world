@@ -149,6 +149,10 @@ p {
   background: linear-gradient(transparent, var(--paper) 40%);
 }
 .pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   align-self: flex-start;
   border: 1px solid var(--ink);
   border-radius: 999px;
@@ -905,4 +909,37 @@ p {
   place-items: center;
   width: 44px;
   height: 44px;
+}
+
+.pill[aria-busy="true"] {
+  opacity: 1;
+  cursor: progress;
+}
+.twinkle {
+  animation: twinkle 1.4s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+}
+/* A point of light: the star grows, turns a quarter and fades back, so each loop starts where it ends. */
+@keyframes twinkle {
+  0% {
+    transform: scale(0.55) rotate(0deg);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.15) rotate(45deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.55) rotate(90deg);
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .twinkle {
+    animation: glow 2.4s ease-in-out infinite;
+  }
+  @keyframes glow {
+    50% {
+      opacity: 0.4;
+    }
+  }
 }

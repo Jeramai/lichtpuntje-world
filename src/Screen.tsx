@@ -6,7 +6,7 @@ type Props = {
   title: readonly [string, string];
   progress?: ReactNode;
   back?: { label: string; onClick: () => void };
-  action?: { label: string; onClick: () => void; disabled?: boolean };
+  action?: { label: string; onClick: () => void; disabled?: boolean; busy?: boolean };
   children: ReactNode;
 };
 
@@ -49,7 +49,14 @@ export function Screen({ title, progress, back, action, children }: Props) {
       {children}
       {action && (
         <div className="actions">
-          <button type="button" className="pill fill" onClick={action.onClick} disabled={action.disabled}>
+          <button
+            type="button"
+            className="pill fill"
+            onClick={action.onClick}
+            disabled={action.disabled || action.busy}
+            aria-busy={action.busy}
+          >
+            {action.busy && <Spark size={14} className="twinkle" />}
             {action.label}
           </button>
         </div>

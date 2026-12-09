@@ -89,7 +89,7 @@ export function SignIn({ language }: { language: UiLanguage }) {
   return (
     <Screen
       title={t.signInTitles[mode]}
-      action={{ label: t.signIn[mode], onClick: () => void submit(), disabled: busy || !email || !password }}
+      action={{ label: t.signIn[mode], onClick: () => void submit(), disabled: !email || !password, busy }}
     >
       {failure && <p className="hint">{t.signInErrors[failure]}</p>}
       {confirmed && !failure && <p className="hint">{t.verifyConfirmed}</p>}
@@ -145,7 +145,7 @@ function Verify({ t, email, busy, failure, onDone, onResend, onBack }: VerifyPro
     <Screen
       title={t.verifyTitle}
       back={{ label: t.back, onClick: onBack }}
-      action={{ label: t.verifyDone, onClick: () => void onDone(), disabled: busy }}
+      action={{ label: t.verifyDone, onClick: () => void onDone(), busy }}
     >
       <p>{resent ? t.verifyResent : t.verifySent(email)}</p>
       {failure && <p className="hint">{t.signInErrors[failure]}</p>}
