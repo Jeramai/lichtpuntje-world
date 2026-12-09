@@ -50,7 +50,8 @@ export function Home({ profile, navigate }: { profile: Profile; navigate: Naviga
   if (!articles || !streak || !due) return null;
 
   const since = startOfToday();
-  const today = articles.filter((a) => a.createdAt >= since);
+  const reading = articles.filter((a) => a.profile.target === profile.target);
+  const today = reading.filter((a) => a.createdAt >= since);
   const returning = streak.streak === 0 && streak.total > 0;
   const leave: Navigate = (to, options) => {
     window.history.replaceState({ ...window.history.state, scroll: window.scrollY }, "");
@@ -86,7 +87,7 @@ export function Home({ profile, navigate }: { profile: Profile; navigate: Naviga
           </button>
         </li>
       </ul>
-      <EarlierList articles={articles.filter((a) => a.createdAt < since)} t={t} onOpen={open} />
+      <EarlierList articles={reading.filter((a) => a.createdAt < since)} t={t} onOpen={open} />
       {due.length > 0 && (
         <div className="actions">
           <button type="button" className="pill fill" onClick={() => leave("/practice")}>
