@@ -1,0 +1,10 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "lichtpuntje-world-cron",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "vars": { "APP_URL": "https://preview-wduq--lichtpuntje.amplify.app" },
+}

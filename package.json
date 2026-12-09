@@ -14,7 +14,8 @@
     "deadcode": "knip",
     "doctor": "react-doctor --no-telemetry --no-supply-chain --no-warnings --blocking error -y",
     "vapid": "bun scripts/vapid-keys.ts",
-    "icons": "bun scripts/icons.ts"
+    "icons": "bun scripts/icons.ts",
+    "cron:deploy": "wrangler deploy --config cron/wrangler.jsonc"
   },
   "dependencies": {
     "@aws-amplifygen3/backend-client-js": "^1.0.0",
@@ -48,7 +49,8 @@
     "workbox-build": "^7.4.1",
     "workbox-core": "^7.4.1",
     "workbox-precaching": "^7.4.1",
-    "workbox-window": "^7.4.1"
+    "workbox-window": "^7.4.1",
+    "wrangler": "4.171.0"
   },
   "license": "MIT"
 }

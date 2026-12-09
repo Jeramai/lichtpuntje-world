@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import type { PushSubscription } from "@block65/webcrypto-web-push";
 import { Hono } from "hono";
 import { stream } from "hono/streaming";
@@ -11,7 +12,7 @@ import { glossArticle } from "./content/gloss";
 import { countUse, DAILY_GLOSSES, usedToday } from "./daily-limit";
 import { readEnv } from "./env";
 import { sendPush } from "./push";
-import { deleteReminder, parseReminder, saveReminder } from "./reminders";
+import { deleteReminder, parseReminder, saveReminder, sendDueReminders } from "./reminders";
 
 const MAX_DELAY_SECONDS = 20;
 
@@ -22,6 +23,16 @@ export const app = new Hono<{ Variables: { userId: string; backend: UserClient }
 app.get("/api/manifest", (c) => c.body(JSON.stringify(manifest()), 200, { "content-type": "application/manifest+json" }));
 
 app.get("/api/push/key", (c) => c.json({ publicKey: env.VAPID_PUBLIC_KEY }));
+
+const digest = (text: string) => createHash("sha256").update(text).digest();
+const isCronSecret = (given: string | undefined) =>
+  Boolean(env.CRON_SECRET && given) && timingSafeEqual(digest(given ?? ""), digest(env.CRON_SECRET));
+
+// Called every 15 minutes by the cron Worker in cron/.
+app.post("/api/cron/reminders", async (c) => {
+  if (!isCronSecret(c.req.header("authorization")?.replace(/^Bearer /, ""))) return c.json({ error: "forbidden" }, 403);
+  return c.json({ sent: await sendDueReminders(env, new Date()) });
+});
 
 // Every route registered after this middleware needs a signed-in user.
 app.use("/api/*", async (c, next) => {

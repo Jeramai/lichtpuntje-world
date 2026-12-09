@@ -5,7 +5,7 @@ export const DAILY_GLOSSES = 6;
 
 type Kind = "articles" | "glosses";
 
-const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date());
+export const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date());
 
 export async function usedToday(backend: UserClient, kind: Kind) {
   const { data, error } = await backend.from("usage").select("count").eq("kind", kind).eq("day", today()).maybeSingle();

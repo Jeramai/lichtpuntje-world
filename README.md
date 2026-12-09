@@ -13,6 +13,7 @@ Dutch faster when reading is a small daily habit, not a textbook.
 - Hono API on Node, served by the AWS Amplify Gen 3 Node adapter under `/api`
 - Amplify Gen 3 backend: managed Postgres with row level security, email sign-in
 - Gemini writes and glosses the articles
+- A Cloudflare cron Worker (`cron/`) calls `/api/cron/reminders` every 15 minutes for push reminders
 
 ## Run it locally
 
