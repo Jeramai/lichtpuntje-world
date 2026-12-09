@@ -1,0 +1,72 @@
+import { type Grade, State } from "ts-fsrs";
+import { dayKey } from "../../shared/streak";
+import { allCards, allWords, cardsDueBy, getCard, putCard, putDay } from "../db";
+import { schedule } from "./scheduler";
+import { cardId, type StudyCard } from "./study-card";
+
+const RECALL_AFTER_DAYS = 7;
+const TRICKY_DIFFICULTY = 7;
+
+export type CardWord = Pick<StudyCard, "lemma" | "translation" | "meaning" | "sentence" | "forms" | "kind" | "article">;
+
+const endOfToday = () => {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+};
+
+async function newCard(word: CardWord, direction: StudyCard["direction"]) {
+  const card: StudyCard = { ...word, id: cardId(word.lemma, direction), direction, fsrs: (await schedule()).newCard({ now: new Date() }) };
+  await putCard(card);
+  return card;
+}
+
+export async function addCard(word: CardWord) {
+  const read = await getCard(cardId(word.lemma, "read"));
+  if (!read) return void (await newCard(word, "read"));
+  if (read.kind || !word.kind) return;
+  for (const card of [read, await getCard(cardId(word.lemma, "recall"))]) {
+    if (card) await putCard({ ...card, kind: word.kind, article: word.article, forms: word.forms });
+  }
+}
+
+// Words saved before practice existed have no card yet.
+let savedWordsSynced: Promise<void> | undefined;
+const syncSavedWords = () =>
+  (savedWordsSynced ??= allWords()
+    .then(async (words) => {
+      for (const word of words) await addCard(word);
+    })
+    .catch((error: unknown) => {
+      savedWordsSynced = undefined;
+      throw error;
+    }));
+
+export const markLearnedToday = () => putDay(dayKey(new Date()));
+
+export async function rateCard(card: StudyCard, grade: Grade) {
+  const { card: fsrs } = (await schedule()).review({ card: card.fsrs, grade, now: new Date() });
+  const rated: StudyCard = { ...card, fsrs: { ...fsrs } };
+  await putCard(rated);
+  await markLearnedToday();
+  const known = card.direction === "read" && fsrs.state === State.Review && fsrs.scheduledDays >= RECALL_AFTER_DAYS;
+  if (known && !(await getCard(cardId(card.lemma, "recall")))) await newCard(card, "recall");
+  return rated;
+}
+
+export async function dueCards(limit: number) {
+  await syncSavedWords();
+  const due = await cardsDueBy(endOfToday());
+  return due.sort((a, b) => +a.fsrs.dueAt - +b.fsrs.dueAt).slice(0, limit);
+}
+
+export async function trickyCards(limit: number) {
+  await syncSavedWords();
+  return (await allCards())
+    .filter((c) => c.fsrs.lapses > 0 || c.fsrs.difficulty >= TRICKY_DIFFICULTY)
+    .sort((a, b) => b.fsrs.difficulty - a.fsrs.difficulty)
+    .slice(0, limit);
+}
+
+export async function dueLemmas(limit: number) {
+  return [...new Set((await dueCards(Number.POSITIVE_INFINITY)).map((c) => c.lemma))].slice(0, limit);
+}

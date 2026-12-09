@@ -1,0 +1,93 @@
+import { useCallback, useEffect, useState } from "react";
+import { ArticleScreen } from "./article/ArticleScreen";
+import { ChoiceScreen } from "./ChoiceScreen";
+import { HomeScreenSteps } from "./onboarding/HomeScreenSteps";
+import { Onboarding } from "./onboarding/Onboarding";
+import { SignIn } from "./onboarding/SignIn";
+import { SETTING_CHOICES } from "./onboarding/ProfileOptions";
+import { PracticeScreen } from "./practice/PracticeScreen";
+import { PushTest } from "./PushTest";
+import { isIos, isStandalone } from "./platform";
+import { Home } from "./home/Home";
+import { closeNotifications } from "./push";
+import { refreshReminder } from "./reminder";
+import { ReminderScreen } from "./ReminderScreen";
+import { SettingsScreen } from "./SettingsScreen";
+import { goHome, HomeLink, type Navigate, useRoute } from "./router";
+import { useToday } from "./useToday";
+import { hasSession, loadProfile, onSignedIn, type Profile, saveProfile } from "./session";
+import { TopicScreen } from "./topics/TopicScreen";
+import { TOPICS } from "../shared/article";
+import { REMINDER_KINDS } from "../shared/reminder";
+import { isOneOf } from "../shared/is-one-of";
+
+const inSafariOnIphone = isIos() && !isStandalone();
+
+export function App() {
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [profile, setProfile] = useState(loadProfile);
+  const { path, navigate } = useRoute();
+  const today = useToday();
+
+  useEffect(() => {
+    void hasSession().then(setSignedIn);
+    return onSignedIn(setSignedIn);
+  }, []);
+
+  useEffect(() => {
+    if (signedIn) void refreshReminder().catch(() => undefined);
+  }, [signedIn]);
+
+  useEffect(() => {
+    const close = () => {
+      if (document.visibilityState === "visible") void closeNotifications().catch(() => undefined);
+    };
+    close();
+    document.addEventListener("visibilitychange", close);
+    return () => document.removeEventListener("visibilitychange", close);
+  }, []);
+
+  const onDone = useCallback((done: Profile) => {
+    saveProfile(done);
+    setProfile(done);
+  }, []);
+
+  if (inSafariOnIphone) return <HomeScreenSteps />;
+  if (signedIn === null) return null;
+  if (!signedIn) return <SignIn />;
+  if (!profile) return <Onboarding onDone={onDone} />;
+
+  return (
+    <HomeLink value={() => goHome(navigate)}>
+      <Routes path={path} profile={profile} onProfile={onDone} navigate={navigate} today={today} />
+    </HomeLink>
+  );
+}
+
+type RoutesProps = { path: string; profile: Profile; onProfile: (profile: Profile) => void; navigate: Navigate; today: string };
+
+function Routes({ path, profile, onProfile, navigate, today }: RoutesProps) {
+  const url = new URL(path, window.location.origin);
+  const topic = url.searchParams.get("topic");
+  const articleId = url.pathname.match(/^\/article\/([\w-]+)$/)?.[1];
+  const choice = url.pathname.match(/^\/settings\/(\w+)$/)?.[1];
+  const reminderKind = url.pathname.match(/^\/reminder\/(\w+)$/)?.[1];
+
+  if (url.pathname === "/push") return <PushTest />;
+  if (isOneOf(REMINDER_KINDS, reminderKind)) return <ReminderScreen kind={reminderKind} profile={profile} navigate={navigate} />;
+  if (url.pathname === "/settings") return <SettingsScreen profile={profile} navigate={navigate} />;
+  if (isOneOf(SETTING_CHOICES, choice)) {
+    return <ChoiceScreen choice={choice} profile={profile} onProfile={onProfile} navigate={navigate} />;
+  }
+  if (url.pathname === "/practice") {
+    return <PracticeScreen key={path} profile={profile} tricky={url.searchParams.get("set") === "tricky"} navigate={navigate} />;
+  }
+  if (url.pathname === "/topics") return <TopicScreen profile={profile} navigate={navigate} />;
+  if (url.pathname === "/read" && isOneOf(TOPICS, topic)) {
+    const followUpOf = url.searchParams.get("follow") ?? undefined;
+    return <ArticleScreen key={path} profile={profile} onProfile={onProfile} source={{ topic, followUpOf }} navigate={navigate} />;
+  }
+  if (articleId)
+    return <ArticleScreen key={articleId} profile={profile} onProfile={onProfile} source={{ id: articleId }} navigate={navigate} />;
+  return <Home key={today} profile={profile} navigate={navigate} />;
+}

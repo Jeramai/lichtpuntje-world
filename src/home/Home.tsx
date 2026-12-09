@@ -1,0 +1,81 @@
+import { useEffect, useLayoutEffect, useState } from "react";
+import { allArticles, startOfToday, type StoredArticle } from "../db";
+import { useStrings, voiceOf } from "../i18n";
+import { useDueCards } from "../practice/useDueCards";
+import { markHome, type Navigate } from "../router";
+import { Gear } from "../Gear";
+import { Screen } from "../Screen";
+import { appLanguage, type Profile } from "../session";
+import { TopicOptions } from "../topics/TopicOptions";
+import { useStreak } from "../useStreak";
+import { DUTCH, greetingOf } from "./dutch";
+import { EarlierList } from "./EarlierList";
+import { DayFrames } from "./DayFrames";
+import { WeekStrip } from "./WeekStrip";
+
+export function Home({ profile, navigate }: { profile: Profile; navigate: Navigate }) {
+  const t = useStrings(appLanguage(profile));
+  const [articles, setArticles] = useState<StoredArticle[]>();
+  const streak = useStreak();
+  const due = useDueCards();
+  const [now, setNow] = useState(() => new Date());
+
+  const ready = Boolean(articles && streak && due);
+
+  useEffect(() => {
+    markHome();
+    void allArticles().then(setArticles);
+  }, []);
+
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === "visible") setNow(new Date());
+    };
+    document.addEventListener("visibilitychange", refresh);
+    return () => document.removeEventListener("visibilitychange", refresh);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (ready) window.scrollTo(0, window.history.state?.scroll ?? 0);
+  }, [ready]);
+
+  if (!articles || !streak || !due) return null;
+
+  const since = startOfToday();
+  const today = articles.filter((a) => a.createdAt >= since);
+  const returning = streak.streak === 0 && streak.total > 0;
+  const leave: Navigate = (to, options) => {
+    window.history.replaceState({ ...window.history.state, scroll: window.scrollY }, "");
+    navigate(to, options);
+  };
+  const open = (article: StoredArticle) => leave(`/article/${article.id}`);
+
+  return (
+    <Screen
+      title={returning ? voiceOf(t, profile.style).welcomeBack : greetingOf(now.getHours())}
+      progress={
+        <span className="bar-end">
+          {now.toLocaleDateString(DUTCH, { weekday: "long", day: "numeric", month: "long" })}
+          <button type="button" className="settings" onClick={() => leave("/settings")} aria-label={t.settingsTitle.join(" ")}>
+            <Gear />
+          </button>
+        </span>
+      }
+    >
+      <WeekStrip days={streak.days} streak={streak.streak} label={t.streakDays(streak.streak)} />
+      {today.length ? (
+        <DayFrames articles={today} t={t} onOpen={open} onOneMore={() => leave("/topics")} />
+      ) : (
+        <TopicOptions profile={profile} t={t} navigate={leave} />
+      )}
+      <EarlierList articles={articles.filter((a) => a.createdAt < since)} t={t} onOpen={open} />
+      {due.length > 0 && (
+        <div className="actions">
+          <button type="button" className="pill fill" onClick={() => leave("/practice")}>
+            {t.practiceWords(due.length)}
+          </button>
+        </div>
+      )}
+    </Screen>
+  );
+}
