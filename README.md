@@ -1,10 +1,10 @@
 # Lichtpuntje
 
 A calm way to learn Spanish or Dutch by reading. Lichtpuntje turns real news into short Spanish or Dutch articles at
-your level, on topics you pick. Tap a word to see what it means, save it, and practise it later with spaced repetition. A morning or evening
-reminder brings you back each day.
+your level, on topics you pick. Tap a word to see what it means, save it, and practise it later with spaced
+repetition. A morning or evening reminder brings you back each day.
 
-**Live app:** https://lichtpuntje.amplify.app
+**Live app:** https://lichtpuntje.amplify.app · **Video (1 min):** https://youtu.be/OKsJCzeSQCU
 
 Built for the AWS Amplify "Amplify Your Ideas" hackathon (#social-good): people who move to a new country learn its
 language faster when reading is a small daily habit, not a textbook.
@@ -15,6 +15,9 @@ language faster when reading is a small daily habit, not a textbook.
   newest ones. Search engines get real HTML, a sitemap and structured data.
 - **Articles at your level.** Signed-in readers pick a level (A1 to C1), a writing style and topics. Gemini writes an
   article from a real news story or Wikipedia page, with a translation of every sentence and help for every word.
+- **Ten own languages.** Screens, word help and translations come in English, Dutch, German, French, Spanish,
+  Italian, Portuguese, Polish, Turkish or Ukrainian. Each language is one typed file in `src/locales/`, so a missing
+  string fails the type check.
 - **A shared library.** Every article goes into one library that all readers share. A request first gets an article
   another reader made at the same level and topic, so Gemini writes only when the shelf is empty.
 - **History and streak on every device.** Reads, likes, votes and learned days live in Postgres. Saved words and
