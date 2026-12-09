@@ -60,7 +60,7 @@ export function articlePage(shell: string, article: PageArticle | undefined, url
     .replace(/<title>[^<]*<\/title>/, `<title>${escape(title)}</title>`)
     .replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/>/, `<meta name="description" content="${escape(description)}" />`)
     .replace("</head>", `${head}</head>`)
-    .replace('<div id="root"></div>', `<div id="root">${body}</div>`);
+    .replace(/<div id="root">[\s\S]*?<\/div>/, () => `<div id="root">${body}</div>`);
 }
 
 export function sitemap(origin: string, entries: { id: string; lastmod: string }[]) {
