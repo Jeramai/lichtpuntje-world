@@ -69,6 +69,7 @@ export const tr: Locale = {
       plants: "Bitkiler",
       food: "Yemek",
     },
+    greetings: { morning: ["İyi", "sabahlar"], afternoon: ["İyi", "günler"], evening: ["İyi", "akşamlar"] },
     todayTitle: ["Bugünün", "konusu"],
     surprise: "Beni şaşırt",
     writingTitle: ["Bir", "saniye"],

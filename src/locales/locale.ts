@@ -5,6 +5,7 @@ import type { SettingChoice } from "../onboarding/ProfileOptions";
 
 export type GradeName = "again" | "hard" | "good" | "easy";
 export type SignInError = "wrongPassword" | "notVerified" | "shortPassword" | "offline" | "failed";
+export type DayPart = "morning" | "afternoon" | "evening";
 type Voice = { encouragement: string; doneTitle: [string, string]; welcomeBack: [string, string] };
 
 export type Strings = {
@@ -54,6 +55,7 @@ export type Strings = {
   lengths: Record<Length, string>;
   words: (count: number) => string;
   topics: Record<Topic, string>;
+  greetings: Record<DayPart, [string, string]>;
   todayTitle: [string, string];
   surprise: string;
   writingTitle: [string, string];

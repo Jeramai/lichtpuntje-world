@@ -85,6 +85,7 @@ export const uk: Locale = {
       plants: "Рослини",
       food: "Їжа",
     },
+    greetings: { morning: ["Доброго", "ранку"], afternoon: ["Добрий", "день"], evening: ["Добрий", "вечір"] },
     todayTitle: ["Тема", "дня"],
     surprise: "Здивуй мене",
     writingTitle: ["Хвилинку", "зачекай"],

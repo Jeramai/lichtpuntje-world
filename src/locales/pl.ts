@@ -89,6 +89,7 @@ export const pl: Locale = {
       plants: "Rośliny",
       food: "Jedzenie",
     },
+    greetings: { morning: ["Dzień", "dobry"], afternoon: ["Dzień", "dobry"], evening: ["Dobry", "wieczór"] },
     todayTitle: ["Dzisiejszy", "temat"],
     surprise: "Zaskocz mnie",
     writingTitle: ["Jedną", "chwilę"],
