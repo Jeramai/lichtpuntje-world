@@ -55,3 +55,34 @@
   route needs a line there, or a direct visit gets a 404.
 - The landing page is `/` and the sign-in form is `/sign-in`, so the back button moves between them. A signed-out
   reader on an app page, or a signed-in reader on `/sign-in`, is sent to `/` with a replace.
+
+## 2026-12-09: Shared library, reading history and learned days in Postgres
+
+- Every article Lichtpuntje writes goes into `public.articles`, readable by every signed-in reader. The many versions
+  (level, length, style) are content the website can promote later.
+- A request for a topic first takes the newest article at the reader's target, level, length and topic that they have
+  not read (`next_shared_article`), so Gemini writes only when the shelf is empty. A reused article does not count
+  towards the daily article limit. A follow-up is always written fresh.
+- The server reads a follow-up's subject from the stored article; the client sends only `followUpOf`, so no client text
+  reaches Gemini.
+- Word help is per native language in `public.article_glosses`, made once per language and kept.
+- `public.reads` is the history, with likes and votes; `public.learned_days` is the streak and what the reminder cron
+  checks. Reading and practice both add a day.
+- IndexedDB stays as the device cache: Home pulls the history into it, so likes, the level nudge and follow-ups keep
+  working offline. Saved words and practice cards stay on the device only.
+- The backup file is gone: the history is on the server, and words and cards were judged not worth a backup.
+- Sign out clears the articles and days on the device, because the next account must not see them; words and cards
+  stay.
+- Deleting an account sets `articles.author_id` to null, so the shared articles stay without a link to the reader.
+
+## 2026-12-09: Reading without an account
+
+- Anyone can read a listed article and its stored word help; only a signed-in reader can create an article or word help,
+  so every Gemini call still needs an account and its daily limits.
+- `/article/:id`, `/sitemap.xml` and `/robots.txt` go to the server (`--route` in the build). The article page is the
+  built `index.html` with the title, description, canonical link, Open Graph tags, JSON-LD and the article text in
+  `#root`, which the app replaces on its first render. Only production is indexable; every other environment answers
+  `noindex` and a `Disallow: /` robots file.
+- Visitors see only Wikimedia images; images from news sites stay behind sign-in.
+- `articles.listed` takes an article out of the public pages, the library and the reuse pool with one update.
+- The landing page lists the newest articles as links, so visitors and crawlers reach the article pages.

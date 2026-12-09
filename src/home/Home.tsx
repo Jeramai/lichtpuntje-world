@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { allArticles, startOfToday, type StoredArticle } from "../db";
+import { syncHistory } from "../library/library-api";
 import { useStrings, voiceOf } from "../i18n";
 import { useDueCards } from "../practice/useDueCards";
 import { markHome, type Navigate } from "../router";
@@ -26,6 +27,13 @@ export function Home({ profile, navigate }: { profile: Profile; navigate: Naviga
     markHome();
     void allArticles().then(setArticles);
   }, []);
+
+  useEffect(() => {
+    void syncHistory(profile.native)
+      .then(allArticles)
+      .then(setArticles)
+      .catch(() => undefined);
+  }, [profile.native]);
 
   useEffect(() => {
     const refresh = () => {
@@ -68,6 +76,16 @@ export function Home({ profile, navigate }: { profile: Profile; navigate: Naviga
       ) : (
         <TopicOptions profile={profile} t={t} navigate={leave} />
       )}
+      <ul className="options library-link">
+        <li>
+          <button type="button" className="option" onClick={() => leave("/library")}>
+            <span className="option-label">{t.library}</span>
+            <span className="mark" aria-hidden="true">
+              &rarr;
+            </span>
+          </button>
+        </li>
+      </ul>
       <EarlierList articles={articles.filter((a) => a.createdAt < since)} t={t} onOpen={open} />
       {due.length > 0 && (
         <div className="actions">

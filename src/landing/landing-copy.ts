@@ -6,6 +6,7 @@ type LandingCopy = {
   proof: string;
   start: string;
   sample: { title: string; before: string; word: string; after: string; gloss: string };
+  newestHeading: string;
   stepsHeading: string;
   steps: string[];
   faqHeading: string;
@@ -26,6 +27,7 @@ export const LANDING: Record<UiLanguage, LandingCopy> = {
       after: " in de oceaan.",
       gloss: "fin whales",
     },
+    newestHeading: "Read one now",
     stepsHeading: "How it works",
     steps: [
       "Choose your level, from A1 to C1, and the topics you like.",
@@ -69,6 +71,7 @@ export const LANDING: Record<UiLanguage, LandingCopy> = {
       after: " in de oceaan.",
       gloss: "fin whales",
     },
+    newestHeading: "Lees er nu een",
     stepsHeading: "Zo werkt het",
     steps: [
       "Kies je niveau, van A1 tot C1, en de onderwerpen die je leuk vindt.",

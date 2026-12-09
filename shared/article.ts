@@ -72,7 +72,7 @@ export type ArticleText = Pick<Article, "topic" | "title" | "source" | "profile"
 export type ArticleGloss = { titleTranslation: string; translations: string[]; glossary: GlossaryEntry[] };
 
 export type ArticleEvent =
-  | { type: "text"; article: ArticleText }
+  | { type: "text"; id: string; article: ArticleText }
   | { type: "image"; image?: ArticleImage }
   | ({ type: "gloss" } & ArticleGloss)
   | { type: "error"; message: string };
@@ -82,5 +82,29 @@ export type ArticleRequest = {
   profile: WritingProfile;
   savedWords?: string[];
   skipUrls?: string[];
-  subject?: string;
+  followUpOf?: string;
 };
+
+// What the server keeps per article and reader; the reader's copy dates from the read, not the writing.
+export type LibraryArticle = {
+  id: string;
+  article: ArticleText;
+  image?: ArticleImage;
+  gloss?: ArticleGloss;
+  readAt?: string;
+  liked?: boolean;
+  feel?: "easy" | "hard";
+  followUpOf?: string;
+};
+
+export type ShelfEntry = {
+  id: string;
+  topic: Topic;
+  title: string;
+  teaser: string;
+  image?: ArticleImage;
+  createdAt: string;
+  read: boolean;
+};
+
+export type NewestEntry = Omit<ShelfEntry, "read"> & { level: Level };

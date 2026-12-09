@@ -21,10 +21,10 @@ export async function readArticleEvents(req: ArticleRequest, onEvent: (event: Ar
   }
 }
 
-export async function requestGloss(profile: WritingProfile, text: ArticleText): Promise<ArticleGloss> {
+export async function requestGloss(profile: WritingProfile, articleId: string, text: ArticleText): Promise<ArticleGloss> {
   const res = await api("/api/article/gloss", {
     method: "POST",
-    body: JSON.stringify({ profile, title: text.title, paragraphs: text.paragraphs }),
+    body: JSON.stringify({ profile, articleId, title: text.title, paragraphs: text.paragraphs }),
   });
   if (!res.ok) throw new Error(`Gloss request failed: ${res.status}`);
   return (await res.json()) as ArticleGloss;

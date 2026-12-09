@@ -7,9 +7,9 @@
     "/settings": { "to": "/index.html" },
     "/settings/*": { "to": "/index.html" },
     "/reminder/*": { "to": "/index.html" },
-    "/article/*": { "to": "/index.html" },
     "/read": { "to": "/index.html" },
     "/topics": { "to": "/index.html" },
+    "/library": { "to": "/index.html" },
     "/practice": { "to": "/index.html" },
     "/push": { "to": "/index.html" }
   },
@@ -19,7 +19,7 @@
   },
   "deploy": {
     "install": "bun install --frozen-lockfile",
-    "build": "npx @aws-amplifygen3/adapter-nodejs build --entrypoint build/server.mjs --route /api --static-dir dist",
+    "build": "npx @aws-amplifygen3/adapter-nodejs build --entrypoint build/server.mjs --route /api --route /article --route /sitemap.xml --route /robots.txt --static-dir dist",
     "output_directory": ".amplify"
   },
   "backend": {

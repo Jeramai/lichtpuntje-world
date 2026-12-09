@@ -1,11 +1,12 @@
 import { api } from "./api";
 import { backend } from "./backend";
-import { eraseEverything } from "./db";
+import { eraseEverything, forgetAccount } from "./db";
 
 const CLEANUP_MS = 3000;
 
 export async function signOut() {
   await backend().auth.signOut();
+  await Promise.race([forgetAccount().catch(() => undefined), new Promise((resolve) => setTimeout(resolve, CLEANUP_MS))]);
   window.location.replace("/");
 }
 

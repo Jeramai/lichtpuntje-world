@@ -10,7 +10,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
-    devServer({ entry: "server/app.ts", export: "app", exclude: [/^(?!\/api\/).*/] }),
+    devServer({ entry: "server/app.ts", export: "app", exclude: [/^(?!\/api\/|\/article\/|\/sitemap\.xml$|\/robots\.txt$).*/] }),
     VitePWA({
       strategies: "injectManifest",
       srcDir: "src",

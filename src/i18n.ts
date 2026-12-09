@@ -40,13 +40,13 @@ type Strings = {
   topicsTitle: [string, string];
   reminderTitles: Record<ReminderKind, [string, string]>;
   settingsTitle: [string, string];
+  libraryTitle: [string, string];
+  library: string;
+  libraryEmpty: string;
+  libraryFailed: string;
   appTitle: [string, string];
   choiceNames: Record<SettingChoice, string>;
   reminderNames: Record<ReminderKind, string>;
-  saveBackup: string;
-  restoreBackup: string;
-  notABackup: string;
-  backupFailed: string;
   reminderOff: string;
   reminderFailed: string;
   next: string;
@@ -124,13 +124,13 @@ const en: Strings = {
   topicsTitle: ["Favourite", "topics"],
   reminderTitles: { morning: ["Morning", "message"], evening: ["Evening", "message"] },
   settingsTitle: ["Your", "settings"],
+  libraryTitle: ["The", "library"],
+  library: "Library",
+  libraryEmpty: "There are no articles at your level yet.",
+  libraryFailed: "Lichtpuntje cannot open the library now. Try again later.",
   appTitle: ["App", "language"],
   choiceNames: { app: "App language", level: "Level", style: "Writing style", length: "Article length", topics: "Favourite topics" },
   reminderNames: { morning: "Morning message", evening: "Evening message" },
-  saveBackup: "Save a backup",
-  restoreBackup: "Restore a backup",
-  notABackup: "This file is not a Lichtpuntje backup.",
-  backupFailed: "Lichtpuntje cannot make a backup now. Open this screen again.",
   reminderOff: "No message",
   reminderFailed: "Lichtpuntje cannot send notifications to this phone. Check the notification settings of your phone.",
   next: "Next",
@@ -226,13 +226,13 @@ const nl: Strings = {
   topicsTitle: ["Favoriete", "onderwerpen"],
   reminderTitles: { morning: ["Ochtend-", "bericht"], evening: ["Avond-", "bericht"] },
   settingsTitle: ["Jouw", "instellingen"],
+  libraryTitle: ["De", "bibliotheek"],
+  library: "Bibliotheek",
+  libraryEmpty: "Er zijn nog geen artikelen op jouw niveau.",
+  libraryFailed: "Lichtpuntje kan de bibliotheek nu niet openen. Probeer het later opnieuw.",
   appTitle: ["Taal van", "de app"],
   choiceNames: { app: "Taal van de app", level: "Niveau", style: "Schrijfstijl", length: "Artikellengte", topics: "Onderwerpen" },
   reminderNames: { morning: "Ochtendbericht", evening: "Avondbericht" },
-  saveBackup: "Back-up opslaan",
-  restoreBackup: "Back-up terugzetten",
-  notABackup: "Dit bestand is geen back-up van Lichtpuntje.",
-  backupFailed: "Lichtpuntje kan nu geen back-up maken. Open dit scherm opnieuw.",
   reminderOff: "Geen bericht",
   reminderFailed: "Lichtpuntje kan geen meldingen sturen naar deze telefoon. Kijk bij de instellingen voor meldingen van je telefoon.",
   next: "Volgende",

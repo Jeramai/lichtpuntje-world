@@ -37,21 +37,22 @@ type Step = { event: ArticleEvent; usage: Usage[] };
 const usableFollowUp = (followUp: FollowUp | undefined) => (followUp?.subject.trim() && followUp.idea.trim() ? followUp : undefined);
 
 // A follow-up reads its Wikipedia page; a missing or skipped page falls back to the topic's feeds.
-async function chooseItem(apiKey: string, req: ArticleRequest) {
-  const page = req.subject ? await findWikipediaPage(req.subject, MIN_SOURCE_CHARS).catch(() => undefined) : undefined;
+async function chooseItem(apiKey: string, req: ArticleRequest, subject: string | undefined) {
+  const page = subject ? await findWikipediaPage(subject, MIN_SOURCE_CHARS).catch(() => undefined) : undefined;
   if (page && !req.skipUrls?.includes(page.url)) return { item: page, reason: "follow-up", usage: [] };
   const picked = await pickItem(apiKey, req.topic, await readItems(req.topic), req.skipUrls);
   return { ...picked, usage: [picked.usage] };
 }
 
-export async function* streamArticle(apiKey: string, req: ArticleRequest): AsyncGenerator<Step> {
-  const picked = await chooseItem(apiKey, req);
+export async function* streamArticle(apiKey: string, req: ArticleRequest, id: string, subject?: string): AsyncGenerator<Step> {
+  const picked = await chooseItem(apiKey, req, subject);
   if (!picked.item) throw new Error(`No positive item for ${req.topic}: ${picked.reason}`);
   const source = await readSource(picked.item);
   const written = await writeArticle(apiKey, req.profile, { title: picked.item.title, text: source.text }, req.savedWords);
   yield {
     event: {
       type: "text",
+      id,
       article: {
         topic: req.topic,
         title: written.data.title,

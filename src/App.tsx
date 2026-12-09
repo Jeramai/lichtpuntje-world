@@ -18,6 +18,9 @@ import { useToday } from "./useToday";
 import { appLanguage, hasSession, loadProfile, onSignedIn, type Profile, saveProfile } from "./session";
 import { deviceLanguage } from "./i18n";
 import { Landing } from "./landing/Landing";
+import { LANDING } from "./landing/landing-copy";
+import { VisitorArticle } from "./visitor/VisitorArticle";
+import { LibraryScreen } from "./library/LibraryScreen";
 import { PrivacyScreen } from "./privacy/PrivacyScreen";
 import { TopicScreen } from "./topics/TopicScreen";
 import { TOPICS } from "../shared/article";
@@ -26,6 +29,8 @@ import { isOneOf } from "../shared/is-one-of";
 
 const inSafariOnIphone = isIos() && !isStandalone();
 const SIGNED_OUT_PATHS = new Set(["/", SIGN_IN_PATH, "/privacy"]);
+const ARTICLE_PATH = /^\/article\/([\w-]+)$/;
+const isOpenToVisitors = (pathname: string) => SIGNED_OUT_PATHS.has(pathname) || ARTICLE_PATH.test(pathname);
 
 export function App() {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
@@ -46,7 +51,7 @@ export function App() {
   // Keeps the address bar on a page the reader can see: app pages need a session, and sign-in needs none.
   useEffect(() => {
     if (signedIn === true && pathname === SIGN_IN_PATH) navigate("/", { replace: true });
-    if (signedIn === false && !isStandalone() && !SIGNED_OUT_PATHS.has(pathname)) navigate("/", { replace: true });
+    if (signedIn === false && !isStandalone() && !isOpenToVisitors(pathname)) navigate("/", { replace: true });
   }, [signedIn, pathname, navigate]);
 
   useEffect(() => {
@@ -66,6 +71,10 @@ export function App() {
   const language = profile ? appLanguage(profile) : deviceLanguage();
   if (pathname === "/privacy") return <PrivacyScreen language={language} navigate={navigate} />;
   if (signedIn === null) return null;
+  const visitorArticleId = pathname.match(ARTICLE_PATH)?.[1];
+  if (!signedIn && visitorArticleId) {
+    return <VisitorArticle id={visitorArticleId} language={language} startLabel={LANDING[language].start} navigate={navigate} />;
+  }
   if (!signedIn && pathname !== SIGN_IN_PATH && !isStandalone()) {
     return <Landing language={language} onStart={() => navigate(SIGN_IN_PATH)} navigate={navigate} />;
   }
@@ -85,7 +94,7 @@ type RoutesProps = { path: string; profile: Profile; onProfile: (profile: Profil
 function Routes({ path, profile, onProfile, navigate, today }: RoutesProps) {
   const url = new URL(path, window.location.origin);
   const topic = url.searchParams.get("topic");
-  const articleId = url.pathname.match(/^\/article\/([\w-]+)$/)?.[1];
+  const articleId = url.pathname.match(ARTICLE_PATH)?.[1];
   const choice = url.pathname.match(/^\/settings\/(\w+)$/)?.[1];
   const reminderKind = url.pathname.match(/^\/reminder\/(\w+)$/)?.[1];
 
@@ -99,6 +108,7 @@ function Routes({ path, profile, onProfile, navigate, today }: RoutesProps) {
     return <PracticeScreen key={path} profile={profile} tricky={url.searchParams.get("set") === "tricky"} navigate={navigate} />;
   }
   if (url.pathname === "/topics") return <TopicScreen profile={profile} navigate={navigate} />;
+  if (url.pathname === "/library") return <LibraryScreen profile={profile} navigate={navigate} />;
   if (url.pathname === "/read" && isOneOf(TOPICS, topic)) {
     const followUpOf = url.searchParams.get("follow") ?? undefined;
     return <ArticleScreen key={path} profile={profile} onProfile={onProfile} source={{ topic, followUpOf }} navigate={navigate} />;

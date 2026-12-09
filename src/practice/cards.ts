@@ -1,6 +1,7 @@
 import { type Grade, State } from "ts-fsrs";
 import { dayKey } from "../../shared/streak";
 import { allCards, allWords, cardsDueBy, getCard, putCard, putDay } from "../db";
+import { postDay } from "../library/library-api";
 import { schedule } from "./scheduler";
 import { cardId, type StudyCard } from "./study-card";
 
@@ -41,7 +42,11 @@ const syncSavedWords = () =>
       throw error;
     }));
 
-export const markLearnedToday = () => putDay(dayKey(new Date()));
+// The device keeps its own copy, so the streak still counts a day learned offline.
+export async function markLearnedToday() {
+  await putDay(dayKey(new Date()));
+  void postDay().catch(() => undefined);
+}
 
 export async function rateCard(card: StudyCard, grade: Grade) {
   const { card: fsrs } = (await schedule()).review({ card: card.fsrs, grade, now: new Date() });

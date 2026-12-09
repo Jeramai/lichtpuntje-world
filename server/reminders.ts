@@ -61,19 +61,17 @@ export async function sendDueReminders(env: Env, now: Date) {
     .from("reminder_sends")
     .delete()
     .lt("day", utcDay(now.getTime() - TWO_DAYS_MS));
-  const [reminders, usage] = await Promise.all([
+  const [reminders, learned] = await Promise.all([
     server.from("reminders").select("owner_id, subscription, times, time_zone, updated_at"),
     server
-      .from("usage")
+      .from("learned_days")
       .select("owner_id, day")
-      .eq("kind", "articles")
       .gte("day", utcDay(now.getTime() - 12 * HOUR_MS))
-      .lte("day", utcDay(now.getTime() + 14 * HOUR_MS))
-      .gt("count", 0),
+      .lte("day", utcDay(now.getTime() + 14 * HOUR_MS)),
   ]);
   if (reminders.error) throw new Error(`reminders read failed: ${reminders.error.code} ${reminders.error.message}`);
-  if (usage.error) throw new Error(`usage read failed: ${usage.error.code} ${usage.error.message}`);
-  const read = new Set((usage.data as { owner_id: string; day: string }[]).map((row) => readKey(row.owner_id, row.day)));
+  if (learned.error) throw new Error(`learned days read failed: ${learned.error.code} ${learned.error.message}`);
+  const read = new Set((learned.data as { owner_id: string; day: string }[]).map((row) => readKey(row.owner_id, row.day)));
   const results: { kind: ReminderKind; status: number }[] = [];
   for (const due of pickDue(reminders.data as ReminderRow[], now, read)) {
     const status = await remind(env, due).catch((error: unknown) => {

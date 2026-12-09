@@ -2,13 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ArticleGloss, ArticleImage, ArticleText, Topic, WritingProfile } from "../../shared/article";
 import { assembleArticle } from "../../shared/assemble-article";
 import { articlesSince, getArticle, putArticle, type StoredArticle } from "../db";
+import { EMPTY_GLOSS, fetchCopy, postRead, putMarks, storedFrom } from "../library/library-api";
 import { dueLemmas, markLearnedToday } from "../practice/cards";
 import { DailyLimitError, readArticleEvents, requestGloss } from "./article-stream";
 
 export type ArticleStatus = "writing" | "reading" | "failed" | "limit";
 export type ArticleSource = { topic: Topic; followUpOf?: string } | { id: string };
 
-const EMPTY_GLOSS: ArticleGloss = { titleTranslation: "", translations: [], glossary: [] };
 const SKIP_DAYS = 30;
 const WOVEN_WORDS = 5;
 
@@ -20,6 +20,21 @@ const textOf = (article: StoredArticle): ArticleText => ({
 async function recentSourceUrls() {
   const since = new Date(Date.now() - SKIP_DAYS * 24 * 60 * 60 * 1000).toISOString();
   return (await articlesSince(since)).map((a) => a.source.url);
+}
+
+// An article from the library or another device is not on this device yet; opening it counts as a read.
+async function openArticle(id: string, native: WritingProfile["native"]) {
+  const local = await getArticle(id);
+  if (local) return local;
+  const copy = await fetchCopy(id, native).catch(() => undefined);
+  if (!copy) return undefined;
+  const stored = storedFrom(copy.readAt ? copy : { ...copy, article: { ...copy.article, createdAt: new Date().toISOString() } });
+  await putArticle(stored);
+  if (!copy.readAt) {
+    void postRead(id).catch(console.error);
+    void markLearnedToday();
+  }
+  return stored;
 }
 
 export function useArticle(profile: WritingProfile, source: ArticleSource) {
@@ -38,7 +53,7 @@ export function useArticle(profile: WritingProfile, source: ArticleSource) {
 
   const finishGloss = useCallback(
     async (stored: StoredArticle) => {
-      const gloss = await requestGloss(profile, textOf(stored)).catch(() => null);
+      const gloss = await requestGloss(profile, stored.id, textOf(stored)).catch(() => null);
       if (gloss) void save({ ...assembleArticle(textOf(stored), gloss, stored.image), id: stored.id, complete: true });
     },
     [profile, save],
@@ -53,7 +68,7 @@ export function useArticle(profile: WritingProfile, source: ArticleSource) {
     started.current = run;
 
     if ("id" in source) {
-      void getArticle(source.id).then(async (stored) => {
+      void openArticle(source.id, profile.native).then(async (stored) => {
         if (!stored) return setStatus("failed");
         setArticle(stored);
         setStatus("reading");
@@ -62,7 +77,7 @@ export function useArticle(profile: WritingProfile, source: ArticleSource) {
       return;
     }
 
-    const id = crypto.randomUUID();
+    let id = "";
     let text: ArticleText | undefined;
     let gloss: ArticleGloss | undefined;
     let image: ArticleImage | undefined;
@@ -72,17 +87,13 @@ export function useArticle(profile: WritingProfile, source: ArticleSource) {
     };
 
     void (async () => {
-      const [skipUrls, savedWords, likedArticle] = await Promise.all([
-        recentSourceUrls(),
-        dueLemmas(WOVEN_WORDS).catch(() => []),
-        followUpOf ? getArticle(followUpOf) : undefined,
-      ]);
-      const subject = likedArticle?.followUp?.subject;
+      const [skipUrls, savedWords] = await Promise.all([recentSourceUrls(), dueLemmas(WOVEN_WORDS).catch(() => [])]);
       for (let tries = 0; tries < 2 && !text; tries++) {
         try {
-          await readArticleEvents({ topic: source.topic, profile, skipUrls, savedWords, subject }, (event) => {
+          await readArticleEvents({ topic: source.topic, profile, skipUrls, savedWords, followUpOf }, (event) => {
             if (event.type === "error") throw new Error(event.message);
             if (event.type === "text") {
+              id = event.id;
               text = event.article;
               if (window.location.pathname === "/read") window.history.replaceState(window.history.state, "", `/article/${id}`);
               setStatus("reading");
@@ -98,7 +109,7 @@ export function useArticle(profile: WritingProfile, source: ArticleSource) {
       }
       if (!text) return setStatus("failed");
       if (!gloss) {
-        const retried = await requestGloss(profile, text).catch(() => undefined);
+        const retried = await requestGloss(profile, id, text).catch(() => undefined);
         if (retried) gloss = retried;
         store();
       }
@@ -115,6 +126,7 @@ export function useArticle(profile: WritingProfile, source: ArticleSource) {
       if (!article) return;
       marks.current = { ...marks.current, ...change };
       await save(article);
+      void putMarks(article.id, { ...article, ...marks.current }).catch(console.error);
     },
     [article, save],
   );

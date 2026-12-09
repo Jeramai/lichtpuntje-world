@@ -1,6 +1,5 @@
 import { type DBSchema, deleteDB, openDB } from "idb";
 import type { Article, WordFacts } from "../shared/article";
-import { laterCard } from "../shared/backup";
 import type { Feel } from "../shared/level";
 import type { StudyCard } from "./practice/study-card";
 
@@ -45,6 +44,12 @@ export async function eraseEverything() {
   await deleteDB(NAME);
 }
 
+// Articles and days come back from the server, so the next account on this device starts without them.
+export async function forgetAccount() {
+  const tx = (await db).transaction(["articles", "days"], "readwrite");
+  await Promise.all([tx.objectStore("articles").clear(), tx.objectStore("days").clear(), tx.done]);
+}
+
 export const putArticle = async (article: StoredArticle) => (await db).put("articles", article);
 export const getArticle = async (id: string) => (await db).get("articles", id);
 export const articlesSince = async (iso: string) => (await db).getAllFromIndex("articles", "createdAt", IDBKeyRange.lowerBound(iso));
@@ -65,41 +70,6 @@ export async function deleteCardsOf(lemma: string) {
 
 export const putDay = async (day: string) => (await db).put("days", { day });
 export const allDays = async () => (await db).getAllKeys("days");
-
-const STORES = ["articles", "words", "cards", "days"] as const;
-
-export async function readEverything() {
-  const tx = (await db).transaction(STORES);
-  const [articles, words, cards, days] = await Promise.all([
-    tx.objectStore("articles").getAll(),
-    tx.objectStore("words").getAll(),
-    tx.objectStore("cards").getAll(),
-    tx.objectStore("days").getAllKeys(),
-  ]);
-  return { articles, words, cards, days };
-}
-
-type Everything = Awaited<ReturnType<typeof readEverything>>;
-
-export async function mergeEverything(data: Everything) {
-  const tx = (await db).transaction(STORES, "readwrite");
-  const articles = tx.objectStore("articles");
-  for (const article of data.articles) {
-    if (!(await articles.getKey(article.id))) await articles.put(article);
-  }
-  const words = tx.objectStore("words");
-  for (const word of data.words) {
-    if (!(await words.getKey(word.lemma))) await words.put(word);
-  }
-  const cards = tx.objectStore("cards");
-  for (const card of data.cards) {
-    const stored = await cards.get(card.id);
-    if (!stored || laterCard(stored, card) === card) await cards.put(card);
-  }
-  const days = tx.objectStore("days");
-  for (const day of data.days) await days.put({ day });
-  await tx.done;
-}
 
 export function startOfToday() {
   const now = new Date();
