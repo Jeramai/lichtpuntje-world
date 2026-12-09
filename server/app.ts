@@ -64,7 +64,11 @@ const nativeOf = (value: string | undefined) => (isOneOf(LANGUAGE_CODES, value) 
 const indexable = process.env.AMPLIFY_ENVIRONMENT_NAME === "production";
 
 // Never from x-forwarded-host: a forged header would set canonical links and where the page shell comes from.
-const originOf = (c: Context) => new URL(c.req.url).origin;
+// The CDN reaches the server over http, so only localhost keeps the scheme it reports.
+const originOf = (c: Context) => {
+  const url = new URL(c.req.url);
+  return url.hostname === "localhost" ? url.origin : `https://${url.host}`;
+};
 
 // One deployment serves one index.html per origin, so a deployed process fetches each once.
 const shells = new Map<string, Promise<string>>();
