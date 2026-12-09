@@ -5,7 +5,7 @@ import type { ReminderKind } from "../shared/reminder";
 import type { SettingChoice } from "./onboarding/ProfileOptions";
 
 export type GradeName = "again" | "hard" | "good" | "easy";
-export type SignInError = "wrongPassword" | "taken" | "shortPassword" | "offline" | "failed";
+export type SignInError = "wrongPassword" | "notVerified" | "shortPassword" | "offline" | "failed";
 type Voice = { encouragement: string; doneTitle: [string, string]; welcomeBack: [string, string] };
 
 type Strings = {
@@ -16,6 +16,12 @@ type Strings = {
   signIn: Record<"signIn" | "signUp", string>;
   signInSwitch: Record<"signIn" | "signUp", string>;
   signInErrors: Record<SignInError, string>;
+  verifyTitle: [string, string];
+  verifySent: (email: string) => string;
+  verifyResent: string;
+  verifyDone: string;
+  verifyResend: string;
+  verifyConfirmed: string;
   homeScreenTitle: [string, string];
   homeScreenSteps: [string, string, string];
   languageTitle: [string, string];
@@ -79,11 +85,17 @@ const en: Strings = {
   signInSwitch: { signIn: "I already have an account", signUp: "I am new here" },
   signInErrors: {
     wrongPassword: "The email or password is not correct.",
-    taken: "This email already has an account. Sign in.",
+    notVerified: "Open the link in the email first.",
     shortPassword: "Use a password of 8 or more characters.",
     offline: "Lichtpuntje cannot connect. Try again.",
     failed: "That did not work. Try again.",
   },
+  verifyTitle: ["Check your", "email"],
+  verifySent: (email) => `We sent a link to ${email}. Open it, then come back here.`,
+  verifyResent: "We sent a new link.",
+  verifyDone: "I opened the link",
+  verifyResend: "Send the link again",
+  verifyConfirmed: "Your email is confirmed. Sign in.",
   homeScreenTitle: ["Add to", "Home Screen"],
   homeScreenSteps: ["Tap the Share button below.", "Choose “Add to Home Screen”.", "Open Lichtpuntje from your Home Screen."],
   languageTitle: ["Your", "language"],
@@ -165,11 +177,17 @@ const nl: Strings = {
   signInSwitch: { signIn: "Ik heb al een account", signUp: "Ik ben nieuw" },
   signInErrors: {
     wrongPassword: "Het e-mailadres of wachtwoord klopt niet.",
-    taken: "Dit e-mailadres heeft al een account. Log in.",
+    notVerified: "Open eerst de link in de e-mail.",
     shortPassword: "Kies een wachtwoord van 8 tekens of meer.",
     offline: "Lichtpuntje kan geen verbinding maken. Probeer het opnieuw.",
     failed: "Dat lukte niet. Probeer het opnieuw.",
   },
+  verifyTitle: ["Check je", "e-mail"],
+  verifySent: (email) => `We hebben een link gestuurd naar ${email}. Open de link en kom dan terug.`,
+  verifyResent: "We hebben een nieuwe link gestuurd.",
+  verifyDone: "Ik heb de link geopend",
+  verifyResend: "Stuur de link opnieuw",
+  verifyConfirmed: "Je e-mailadres is bevestigd. Log in.",
   homeScreenTitle: ["Zet op je", "beginscherm"],
   homeScreenSteps: ["Tik hieronder op de deelknop.", "Kies “Zet op beginscherm”.", "Open Lichtpuntje vanaf je beginscherm."],
   languageTitle: ["Jouw", "taal"],

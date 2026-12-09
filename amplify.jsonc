@@ -2,17 +2,17 @@
   "name": "lichtpuntje",
   "env": {
     "production": {},
-    "preview": {},
+    "preview": {}
   },
   "deploy": {
     "install": "bun install --frozen-lockfile",
     "build": "npx @aws-amplifygen3/adapter-nodejs build --entrypoint build/server.mjs --route /api --static-dir dist",
-    "output_directory": ".amplify",
+    "output_directory": ".amplify"
   },
   "backend": {
     "auth": {
       "appName": "Lichtpuntje",
-      "emailAndPassword": { "enabled": true },
-    },
-  },
+      "emailAndPassword": { "enabled": true, "requireEmailVerification": true }
+    }
+  }
 }

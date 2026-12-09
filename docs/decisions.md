@@ -3,8 +3,7 @@
 ## 2026-12-09: Week 1, move to AWS Amplify Gen 3
 
 - New repository with a fresh history. The household version stays private; this one is MIT.
-- Email and password sign-in replaces invite links. Email verification is off for now; turn on
-  `requireEmailVerification` before the public beta.
+- Email and password sign-in replaces invite links.
 - The Hono API runs on Node through `@aws-amplifygen3/adapter-nodejs` under `/api`. Bun bundles it to
   `build/server.mjs`, because the adapter traces JavaScript entrypoints only.
 - In development `@hono/vite-dev-server` serves the API inside Vite, so `aws amplifygen3 local run` starts everything.
@@ -34,3 +33,12 @@
 - The reminder sender skips a reader who read an article on their own local day.
 - Accepted trade-off: a signed-in user who forges the header can count on a neighbouring day and get up to three
   days of articles at once. Gemini's own rate limits cap the damage; pin the zone per user if it is abused.
+
+## 2026-12-09: Email verification
+
+- `requireEmailVerification` is on: a sign-up gets no session until the reader opens the emailed link.
+- The backend verifies the link but signs no one in (`autoSignInAfterVerification` changed nothing locally). The link
+  lands on `/?verified`, which opens the sign-in form; the "check your email" screen signs in with the password the
+  reader typed, because on a phone the link often opens in the browser, not the installed app.
+- `bun fmt` writes trailing commas, which `aws amplifygen3 local run` refuses, so `amplify.jsonc` is in `.prettierignore`.
+- The built-in emails come in English, Spanish and Chinese only; Dutch needs our own SMTP server.
