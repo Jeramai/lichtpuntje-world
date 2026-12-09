@@ -18,7 +18,11 @@ export const TOPIC_SOURCES: Record<Topic, TopicSource[]> = {
     { kind: "rss", url: "https://www.goodnewsnetwork.org/category/news/science/feed/" },
     { kind: "rss", url: "https://www.scientias.nl/feed/" },
   ],
-  plants: [{ kind: "rss", url: "https://www.sciencedaily.com/rss/plants_animals.xml" }],
+  plants: [
+    { kind: "rss", url: "https://www.sciencedaily.com/rss/plants_animals/botany.xml" },
+    { kind: "rss", url: "https://www.goodnewsnetwork.org/category/news/earth/feed/" },
+    { kind: "rss", url: "https://www.sciencedaily.com/rss/plants_animals.xml" },
+  ],
   food: [
     { kind: "rss", url: "https://www.thekitchn.com/main.rss" },
     { kind: "rss", url: "https://feeds.nos.nl/nosnieuwscultuurenmedia" },

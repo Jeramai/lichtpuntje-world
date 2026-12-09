@@ -3,11 +3,17 @@ import { type ArticleRequest, LEVELS, TOPICS } from "../shared/article";
 import { isOneOf } from "../shared/is-one-of";
 import { asServer } from "../server/backend";
 import { streamArticle } from "../server/content/create-article";
+import { glossArticle } from "../server/content/gloss";
 import { readEnv } from "../server/env";
-import { storeArticle, storeGloss, storeImage, usedSources } from "../server/library";
+import { type ArticleRow, storeArticle, storeGloss, storeImage, usedSources } from "../server/library";
 
 // Usage: AMPLIFY_BACKEND_URL=<backend info -e <env>> GEMINI_API_KEY=... bun run seed A2,B1 [animals,music]
+// Or `bun run seed glosses`: adds English word help to every article that has none.
 const env = readEnv();
+if (process.argv[2] === "glosses") {
+  await fillGlosses();
+  process.exit(0);
+}
 const levels = (process.argv[2] ?? "").split(",").filter((level) => isOneOf(LEVELS, level));
 const topics = process.argv[3] ? process.argv[3].split(",").filter((topic) => isOneOf(TOPICS, topic)) : [...TOPICS];
 if (!env.AMPLIFY_BACKEND_URL || !env.GEMINI_API_KEY || !levels.length || !topics.length) {
@@ -39,6 +45,26 @@ for (const level of levels) {
       }
     } catch (error) {
       console.error(level, topic, "failed:", error instanceof Error ? error.message : error);
+    }
+  }
+}
+
+async function fillGlosses() {
+  const { data, error } = await asServer(env)
+    .from("articles")
+    .select("id, target, level, style, length, title, paragraphs, article_glosses(native)");
+  if (error) throw new Error(`articles read failed: ${error.code} ${error.message}`);
+  type Row = Pick<ArticleRow, "id" | "target" | "level" | "style" | "length" | "title" | "paragraphs"> & {
+    article_glosses: { native: string }[];
+  };
+  for (const row of (data as unknown as Row[]).filter((r) => !r.article_glosses.some((g) => g.native === "en"))) {
+    const profile = { target: row.target, native: "en" as const, level: row.level, style: row.style, length: row.length };
+    const gloss = await glossArticle(env.GEMINI_API_KEY, profile, { title: row.title, imageQuery: "", paragraphs: row.paragraphs }).catch(
+      (failure: unknown) => console.error(row.title, "failed:", failure instanceof Error ? failure.message : failure),
+    );
+    if (gloss) {
+      await storeGloss(env, row.id, "en", gloss.data);
+      console.log("glossed", row.level, row.title);
     }
   }
 }

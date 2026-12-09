@@ -21,7 +21,7 @@ const NEWEST_SIZE = 12;
 const SITEMAP_SIZE = 50000;
 const HISTORY_SIZE = 200;
 
-type ArticleRow = {
+export type ArticleRow = {
   id: string;
   target: TargetLanguage;
   level: Level;
