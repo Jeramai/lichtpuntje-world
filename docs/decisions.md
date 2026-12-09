@@ -38,7 +38,7 @@
 
 - `requireEmailVerification` is on: a sign-up gets no session until the reader opens the emailed link.
 - The backend verifies the link but signs no one in (`autoSignInAfterVerification` changed nothing locally). The link
-  lands on `/?verified`, which opens the sign-in form; the "check your email" screen signs in with the password the
+  lands on `/sign-in?verified`, which opens the sign-in form; the "check your email" screen signs in with the password the
   reader typed, because on a phone the link often opens in the browser, not the installed app.
 - `bun fmt` writes trailing commas, which `aws amplifygen3 local run` refuses, so `amplify.jsonc` is in `.prettierignore`.
 - The built-in emails come in English, Spanish and Chinese only; Dutch needs our own SMTP server.
@@ -53,3 +53,5 @@
   IndexedDB and localStorage.
 - The Node adapter build ignores `spa_fallback`, so `amplify.jsonc` rewrites each client route to `/index.html`. A new
   route needs a line there, or a direct visit gets a 404.
+- The landing page is `/` and the sign-in form is `/sign-in`, so the back button moves between them. A signed-out
+  reader on an app page, or a signed-in reader on `/sign-in`, is sent to `/` with a replace.

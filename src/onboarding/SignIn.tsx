@@ -17,9 +17,11 @@ function errorOf(error: { code?: string; status?: number }): SignInError {
   return KNOWN_ERRORS[error.code ?? ""] ?? "failed";
 }
 
+export const SIGN_IN_PATH = "/sign-in";
+
 // The backend verifies the link but signs no one in, so the link lands on the sign-in form.
-const callbackURL = () => `${location.origin}/?verified`;
-export const cameFromLink = () => new URLSearchParams(location.search).has("verified");
+const callbackURL = () => `${location.origin}${SIGN_IN_PATH}?verified`;
+const cameFromLink = () => new URLSearchParams(location.search).has("verified");
 
 export function SignIn({ language }: { language: UiLanguage }) {
   const t = useStrings(language);
@@ -84,26 +86,28 @@ export function SignIn({ language }: { language: UiLanguage }) {
 
   return (
     <Screen
-      title={["Licht", "puntje"]}
+      title={t.signInTitles[mode]}
       action={{ label: t.signIn[mode], onClick: () => void submit(), disabled: busy || !email || !password }}
     >
       {failure && <p className="hint">{t.signInErrors[failure]}</p>}
       {confirmed && !failure && <p className="hint">{t.verifyConfirmed}</p>}
-      <label className="field" htmlFor={emailId}>
-        <span>{t.email}</span>
-        <input id={emailId} type="email" autoComplete="email" value={typed} onChange={(e) => setTyped(e.target.value)} />
-      </label>
-      <label className="field" htmlFor={passwordId}>
-        <span>{t.password}</span>
-        <input
-          id={passwordId}
-          type="password"
-          autoComplete={mode === "signUp" ? "new-password" : "current-password"}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-      </label>
-      <button type="button" className="bare" onClick={() => setMode(other)}>
+      <div className="fields">
+        <label className="field" htmlFor={emailId}>
+          <span>{t.email}</span>
+          <input id={emailId} type="email" autoComplete="email" value={typed} onChange={(e) => setTyped(e.target.value)} />
+        </label>
+        <label className="field" htmlFor={passwordId}>
+          <span>{t.password}</span>
+          <input
+            id={passwordId}
+            type="password"
+            autoComplete={mode === "signUp" ? "new-password" : "current-password"}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </label>
+      </div>
+      <button type="button" className="bare text-link" onClick={() => setMode(other)}>
         {t.signInSwitch[other]}
       </button>
     </Screen>
@@ -131,7 +135,7 @@ function Verify({ t, email, busy, failure, onDone, onResend, onBack }: VerifyPro
     >
       <p>{resent ? t.verifyResent : t.verifySent(email)}</p>
       {failure && <p className="hint">{t.signInErrors[failure]}</p>}
-      <button type="button" className="bare" disabled={busy} onClick={() => void resend()}>
+      <button type="button" className="bare text-link" disabled={busy} onClick={() => void resend()}>
         {t.verifyResend}
       </button>
     </Screen>

@@ -865,3 +865,24 @@ p {
 .privacy-updated {
   opacity: 0.7;
 }
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.field input {
+  min-height: 48px;
+}
+.text-link {
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: 24px;
+  font-weight: 500;
+  text-decoration: underline 1px var(--accent);
+  text-underline-offset: 4px;
+}
+.text-link:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

@@ -3,7 +3,7 @@ import { ArticleScreen } from "./article/ArticleScreen";
 import { ChoiceScreen } from "./ChoiceScreen";
 import { HomeScreenSteps } from "./onboarding/HomeScreenSteps";
 import { Onboarding } from "./onboarding/Onboarding";
-import { cameFromLink, SignIn } from "./onboarding/SignIn";
+import { SIGN_IN_PATH, SignIn } from "./onboarding/SignIn";
 import { SETTING_CHOICES } from "./onboarding/ProfileOptions";
 import { PracticeScreen } from "./practice/PracticeScreen";
 import { PushTest } from "./PushTest";
@@ -25,13 +25,14 @@ import { REMINDER_KINDS } from "../shared/reminder";
 import { isOneOf } from "../shared/is-one-of";
 
 const inSafariOnIphone = isIos() && !isStandalone();
+const SIGNED_OUT_PATHS = new Set(["/", SIGN_IN_PATH, "/privacy"]);
 
 export function App() {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [profile, setProfile] = useState(loadProfile);
-  const [started, setStarted] = useState(cameFromLink);
   const { path, navigate } = useRoute();
   const today = useToday();
+  const { pathname } = new URL(path, window.location.origin);
 
   useEffect(() => {
     void hasSession().then(setSignedIn);
@@ -41,6 +42,12 @@ export function App() {
   useEffect(() => {
     if (signedIn) void refreshReminder().catch(() => undefined);
   }, [signedIn]);
+
+  // Keeps the address bar on a page the reader can see: app pages need a session, and sign-in needs none.
+  useEffect(() => {
+    if (signedIn === true && pathname === SIGN_IN_PATH) navigate("/", { replace: true });
+    if (signedIn === false && !isStandalone() && !SIGNED_OUT_PATHS.has(pathname)) navigate("/", { replace: true });
+  }, [signedIn, pathname, navigate]);
 
   useEffect(() => {
     const close = () => {
@@ -57,9 +64,11 @@ export function App() {
   }, []);
 
   const language = profile ? appLanguage(profile) : deviceLanguage();
-  if (new URL(path, window.location.origin).pathname === "/privacy") return <PrivacyScreen language={language} navigate={navigate} />;
+  if (pathname === "/privacy") return <PrivacyScreen language={language} navigate={navigate} />;
   if (signedIn === null) return null;
-  if (!signedIn && !started && !isStandalone()) return <Landing language={language} onStart={() => setStarted(true)} navigate={navigate} />;
+  if (!signedIn && pathname !== SIGN_IN_PATH && !isStandalone()) {
+    return <Landing language={language} onStart={() => navigate(SIGN_IN_PATH)} navigate={navigate} />;
+  }
   if (inSafariOnIphone) return <HomeScreenSteps language={language} />;
   if (!signedIn) return <SignIn language={language} />;
   if (!profile) return <Onboarding onDone={onDone} />;

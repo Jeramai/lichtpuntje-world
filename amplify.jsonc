@@ -3,6 +3,7 @@
   // The Node adapter build ignores spa_fallback, so each client route needs its own rewrite.
   "routes": {
     "/privacy": { "to": "/index.html" },
+    "/sign-in": { "to": "/index.html" },
     "/settings": { "to": "/index.html" },
     "/settings/*": { "to": "/index.html" },
     "/reminder/*": { "to": "/index.html" },

@@ -15,6 +15,7 @@ type Strings = {
   password: string;
   signIn: Record<"signIn" | "signUp", string>;
   signInSwitch: Record<"signIn" | "signUp", string>;
+  signInTitles: Record<"signIn" | "signUp", [string, string]>;
   signInErrors: Record<SignInError, string>;
   verifyTitle: [string, string];
   verifySent: (email: string) => string;
@@ -89,6 +90,7 @@ const en: Strings = {
   password: "Password",
   signIn: { signIn: "Sign in", signUp: "Create account" },
   signInSwitch: { signIn: "I already have an account", signUp: "I am new here" },
+  signInTitles: { signIn: ["Welcome", "back"], signUp: ["Create", "an account"] },
   signInErrors: {
     wrongPassword: "The email or password is not correct.",
     notVerified: "Open the link in the email first.",
@@ -188,6 +190,7 @@ const nl: Strings = {
   password: "Wachtwoord",
   signIn: { signIn: "Inloggen", signUp: "Account maken" },
   signInSwitch: { signIn: "Ik heb al een account", signUp: "Ik ben nieuw" },
+  signInTitles: { signIn: ["Welkom", "terug"], signUp: ["Maak een", "account"] },
   signInErrors: {
     wrongPassword: "Het e-mailadres of wachtwoord klopt niet.",
     notVerified: "Open eerst de link in de e-mail.",
