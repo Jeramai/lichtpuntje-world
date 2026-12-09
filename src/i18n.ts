@@ -13,6 +13,8 @@ type Strings = {
   done: string;
   email: string;
   password: string;
+  showPassword: string;
+  hidePassword: string;
   signIn: Record<"signIn" | "signUp", string>;
   signInSwitch: Record<"signIn" | "signUp", string>;
   signInTitles: Record<"signIn" | "signUp", [string, string]>;
@@ -88,6 +90,8 @@ const en: Strings = {
   done: "Start reading",
   email: "Email",
   password: "Password",
+  showPassword: "Show password",
+  hidePassword: "Hide password",
   signIn: { signIn: "Sign in", signUp: "Create account" },
   signInSwitch: { signIn: "I already have an account", signUp: "I am new here" },
   signInTitles: { signIn: ["Welcome", "back"], signUp: ["Create", "an account"] },
@@ -188,6 +192,8 @@ const nl: Strings = {
   done: "Begin met lezen",
   email: "E-mail",
   password: "Wachtwoord",
+  showPassword: "Wachtwoord tonen",
+  hidePassword: "Wachtwoord verbergen",
   signIn: { signIn: "Inloggen", signUp: "Account maken" },
   signInSwitch: { signIn: "Ik heb al een account", signUp: "Ik ben nieuw" },
   signInTitles: { signIn: ["Welkom", "terug"], signUp: ["Maak een", "account"] },

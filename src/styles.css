@@ -886,3 +886,23 @@ p {
   opacity: 0.4;
   cursor: default;
 }
+
+.password-box {
+  position: relative;
+}
+.password-box input {
+  width: 100%;
+  padding-right: 48px;
+}
+.password-box input::-ms-reveal {
+  display: none;
+}
+.password-eye {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}

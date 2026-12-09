@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { backend } from "../backend";
 import type { UiLanguage } from "../../shared/languages";
 import { type SignInError, useStrings } from "../i18n";
+import { Eye } from "../Eye";
 import { Screen } from "../Screen";
 
 type Mode = "signIn" | "signUp";
@@ -31,6 +32,7 @@ export function SignIn({ language }: { language: UiLanguage }) {
   const [mode, setMode] = useState<Mode>(confirmed ? "signIn" : "signUp");
   const [typed, setTyped] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<SignInError | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -96,16 +98,28 @@ export function SignIn({ language }: { language: UiLanguage }) {
           <span>{t.email}</span>
           <input id={emailId} type="email" autoComplete="email" value={typed} onChange={(e) => setTyped(e.target.value)} />
         </label>
-        <label className="field" htmlFor={passwordId}>
-          <span>{t.password}</span>
-          <input
-            id={passwordId}
-            type="password"
-            autoComplete={mode === "signUp" ? "new-password" : "current-password"}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </label>
+        <div className="field">
+          <label htmlFor={passwordId}>{t.password}</label>
+          <div className="password-box">
+            <input
+              id={passwordId}
+              type={showPassword ? "text" : "password"}
+              autoComplete={mode === "signUp" ? "new-password" : "current-password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <button
+              type="button"
+              className="password-eye"
+              aria-label={showPassword ? t.hidePassword : t.showPassword}
+              aria-pressed={showPassword}
+              aria-controls={passwordId}
+              onClick={() => setShowPassword((shown) => !shown)}
+            >
+              <Eye crossed={showPassword} />
+            </button>
+          </div>
+        </div>
       </div>
       <button type="button" className="bare text-link" onClick={() => setMode(other)}>
         {t.signInSwitch[other]}
