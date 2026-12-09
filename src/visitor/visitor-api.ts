@@ -16,8 +16,8 @@ export async function fetchVisitorArticle(id: string) {
   return (await res.json()) as LibraryArticle;
 }
 
-export async function fetchNewest() {
-  const res = await fetch("/api/public/articles");
+export async function fetchNewest(limit: number) {
+  const res = await fetch(`/api/public/articles?limit=${limit}`);
   if (!res.ok) throw new Error(`newest articles failed: ${res.status}`);
   return (await res.json()) as NewestEntry[];
 }

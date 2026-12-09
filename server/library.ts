@@ -17,7 +17,7 @@ import { asServer, asVisitor, type UserClient } from "./backend";
 import type { Env } from "./env";
 
 const SHELF_SIZE = 60;
-const NEWEST_SIZE = 12;
+const NEWEST_MAX = 60;
 const SITEMAP_SIZE = 50000;
 const HISTORY_SIZE = 200;
 
@@ -233,12 +233,12 @@ export async function visitorArticle(env: Env, id: string, native: LanguageCode)
   return { ...libraryArticle(shown, (gloss?.native as LanguageCode | undefined) ?? native, gloss?.gloss, undefined), row: shown };
 }
 
-export async function newestArticles(env: Env): Promise<NewestEntry[]> {
+export async function newestArticles(env: Env, limit: number): Promise<NewestEntry[]> {
   const { data, error } = await asVisitor(env)
     .from("articles")
     .select("id, level, topic, title, paragraphs, image, created_at")
     .order("created_at", { ascending: false })
-    .limit(NEWEST_SIZE);
+    .limit(Math.min(Math.max(1, limit), NEWEST_MAX));
   if (error) throw fail("newest articles read", error);
   return (data as Pick<ArticleRow, "id" | "level" | "topic" | "title" | "paragraphs" | "image" | "created_at">[]).map((row) => ({
     id: row.id,

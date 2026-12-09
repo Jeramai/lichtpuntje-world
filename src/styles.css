@@ -774,6 +774,10 @@ p {
   text-transform: uppercase;
   color: var(--accent-strong);
 }
+.read-more {
+  display: inline-block;
+  margin-top: 16px;
+}
 .library-link {
   margin-top: 40px;
 }

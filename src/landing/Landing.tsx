@@ -4,8 +4,11 @@ import type { UiLanguage } from "../../shared/languages";
 import { useStrings } from "../i18n";
 import type { Navigate } from "../router";
 import { Screen } from "../Screen";
+import { NewestList } from "../visitor/NewestList";
 import { fetchNewest } from "../visitor/visitor-api";
 import { LANDING } from "./landing-copy";
+
+const LANDING_SIZE = 3;
 
 export function Landing({ language, onStart, navigate }: { language: UiLanguage; onStart: () => void; navigate: Navigate }) {
   const t = useStrings(language);
@@ -13,7 +16,7 @@ export function Landing({ language, onStart, navigate }: { language: UiLanguage;
   const [newest, setNewest] = useState<NewestEntry[]>([]);
 
   useEffect(() => {
-    void fetchNewest()
+    void fetchNewest(LANDING_SIZE)
       .then(setNewest)
       .catch(() => undefined);
   }, []);
@@ -36,29 +39,17 @@ export function Landing({ language, onStart, navigate }: { language: UiLanguage;
       {newest.length > 0 && (
         <section className="landing-section">
           <h2>{copy.newestHeading}</h2>
-          <ul className="shelf">
-            {newest.map((entry) => (
-              <li key={entry.id}>
-                <a
-                  className="entry"
-                  href={`/article/${entry.id}`}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    navigate(`/article/${entry.id}`);
-                  }}
-                >
-                  <span className="entry-text" lang="nl">
-                    <span className="entry-topic">
-                      {entry.level} · {t.topics[entry.topic]}
-                    </span>
-                    <span className="entry-title">{entry.title}</span>
-                    <span className="entry-teaser">{entry.teaser}</span>
-                  </span>
-                  {entry.image && <img src={entry.image.url} alt="" loading="lazy" />}
-                </a>
-              </li>
-            ))}
-          </ul>
+          <NewestList entries={newest} t={t} navigate={navigate} />
+          <a
+            className="text-link read-more"
+            href="/library"
+            onClick={(event) => {
+              event.preventDefault();
+              navigate("/library");
+            }}
+          >
+            {copy.readMore}
+          </a>
         </section>
       )}
       <section className="landing-section">

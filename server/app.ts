@@ -104,7 +104,7 @@ app.get("/sitemap.xml", async (c) =>
 
 app.get("/robots.txt", (c) => c.text(robots(originOf(c), indexable)));
 
-app.get("/api/public/articles", async (c) => c.json(await newestArticles(env)));
+app.get("/api/public/articles", async (c) => c.json(await newestArticles(env, Number(c.req.query("limit")) || 60)));
 
 app.get("/api/public/article/:id", async (c) => {
   const id = c.req.param("id");

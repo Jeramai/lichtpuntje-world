@@ -20,6 +20,7 @@ import { deviceLanguage } from "./i18n";
 import { Landing } from "./landing/Landing";
 import { LANDING } from "./landing/landing-copy";
 import { VisitorArticle } from "./visitor/VisitorArticle";
+import { VisitorLibrary } from "./visitor/VisitorLibrary";
 import { LibraryScreen } from "./library/LibraryScreen";
 import { PrivacyScreen } from "./privacy/PrivacyScreen";
 import { TopicScreen } from "./topics/TopicScreen";
@@ -30,7 +31,7 @@ import { isOneOf } from "../shared/is-one-of";
 const inSafariOnIphone = isIos() && !isStandalone();
 const SIGNED_OUT_PATHS = new Set(["/", SIGN_IN_PATH, "/privacy"]);
 const ARTICLE_PATH = /^\/article\/([\w-]+)$/;
-const isOpenToVisitors = (pathname: string) => SIGNED_OUT_PATHS.has(pathname) || ARTICLE_PATH.test(pathname);
+const isOpenToVisitors = (pathname: string) => SIGNED_OUT_PATHS.has(pathname) || pathname === "/library" || ARTICLE_PATH.test(pathname);
 
 export function App() {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
@@ -72,6 +73,11 @@ export function App() {
   if (pathname === "/privacy") return <PrivacyScreen language={language} navigate={navigate} />;
   if (signedIn === null) return null;
   const visitorArticleId = pathname.match(ARTICLE_PATH)?.[1];
+  if (!signedIn && pathname === "/library") {
+    return (
+      <VisitorLibrary language={language} startLabel={LANDING[language].start} onStart={() => navigate(SIGN_IN_PATH)} navigate={navigate} />
+    );
+  }
   if (!signedIn && visitorArticleId) {
     return <VisitorArticle id={visitorArticleId} language={language} startLabel={LANDING[language].start} navigate={navigate} />;
   }
