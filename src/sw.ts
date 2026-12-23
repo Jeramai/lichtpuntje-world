@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 import { clientsClaim } from "workbox-core";
-import { cleanupOutdatedCaches, precacheAndRoute } from "workbox-precaching";
+import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from "workbox-precaching";
+import { NavigationRoute, registerRoute } from "workbox-routing";
 
 declare const self: ServiceWorkerGlobalScope;
 
@@ -11,7 +12,12 @@ type ShownOptions = NotificationOptions & { renotify?: boolean };
 self.skipWaiting();
 clientsClaim();
 cleanupOutdatedCaches();
-precacheAndRoute(self.__WB_MANIFEST);
+const files = self.__WB_MANIFEST;
+precacheAndRoute(files);
+// Without this route only "/" opens offline. The dev server has no files.
+if (files.length > 0) {
+  registerRoute(new NavigationRoute(createHandlerBoundToURL("index.html"), { denylist: [/^\/(api\/|sitemap\.xml|robots\.txt)/] }));
+}
 
 self.addEventListener("push", (event) => {
   const notice: PushNotice = event.data?.json() ?? { title: "Lichtpuntje", body: "" };

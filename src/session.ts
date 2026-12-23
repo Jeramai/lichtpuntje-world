@@ -14,17 +14,26 @@ export async function accessToken(fresh = false) {
   return (await auth.getSession()).data.session?.access_token ?? null;
 }
 
-// An unreachable backend reads as signed in, so the installed app still opens offline.
+// The session cookie cannot be read here, so the last known answer is kept for a start without a connection.
+const SIGNED_IN_KEY = "lichtpuntje.signed-in";
+function remember(signedIn: boolean) {
+  if (signedIn) localStorage.setItem(SIGNED_IN_KEY, "1");
+  else localStorage.removeItem(SIGNED_IN_KEY);
+  return signedIn;
+}
+
 export async function hasSession() {
   const { data, error } = await backend().auth.getSession();
-  return Boolean(data.session) || error?.status === 0;
+  if (error) return error.status === 0 && localStorage.getItem(SIGNED_IN_KEY) !== null;
+  return remember(Boolean(data.session));
 }
 
 export function onSignedIn(listener: (signedIn: boolean) => void) {
   const store = backend().auth.$store;
   return store.subscribe(() => {
     const state = store.get();
-    if (!state.isPending) listener(Boolean(state.data));
+    // An error means the session is unknown, for example offline, and not that the reader signed out.
+    if (!state.isPending && !state.error) listener(remember(Boolean(state.data)));
   });
 }
 
