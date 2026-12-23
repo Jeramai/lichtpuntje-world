@@ -56,7 +56,7 @@ export function useArticle(profile: WritingProfile, source: ArticleSource) {
   const finishGloss = useCallback(
     async (stored: StoredArticle) => {
       const gloss = await requestGloss({ ...stored.profile, native: profile.native }, stored.id, textOf(stored)).catch(() => null);
-      if (gloss) void save({ ...assembleArticle(textOf(stored), gloss, stored.image), id: stored.id, complete: true });
+      if (gloss) void save({ ...assembleArticle(textOf(stored), gloss, stored.image), id: stored.id, complete: !gloss.partial });
     },
     [profile, save],
   );
@@ -85,7 +85,8 @@ export function useArticle(profile: WritingProfile, source: ArticleSource) {
     let image: ArticleImage | undefined;
     const { followUpOf } = source;
     const store = () => {
-      if (text) void save({ ...assembleArticle(text, gloss ?? EMPTY_GLOSS, image), id, complete: Boolean(gloss), followUpOf });
+      if (text)
+        void save({ ...assembleArticle(text, gloss ?? EMPTY_GLOSS, image), id, complete: Boolean(gloss) && !gloss?.partial, followUpOf });
     };
 
     void (async () => {

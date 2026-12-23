@@ -82,7 +82,9 @@ export async function storeImage(env: Env, id: string, image: ArticleImage | und
   if (error) throw fail("image update", error);
 }
 
+// Stored word help is for every reader, so partial help is shown but not kept.
 export async function storeGloss(env: Env, id: string, native: LanguageCode, gloss: ArticleGloss) {
+  if (gloss.partial) return;
   const { error } = await asServer(env)
     .from("article_glosses")
     .upsert({ article_id: id, native, gloss }, { onConflict: "article_id,native", ignoreDuplicates: true });

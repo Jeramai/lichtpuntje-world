@@ -69,7 +69,8 @@ export type ArticleText = Pick<Article, "topic" | "title" | "source" | "profile"
   paragraphs: string[][];
 };
 
-export type ArticleGloss = { titleTranslation: string; translations: string[]; glossary: GlossaryEntry[] };
+// `partial`: a call failed, so some words have no help yet and the device asks again later.
+export type ArticleGloss = { partial?: boolean; titleTranslation: string; translations: string[]; glossary: GlossaryEntry[] };
 
 export type ArticleEvent =
   | { type: "text"; id: string; article: ArticleText }

@@ -11,7 +11,8 @@ const FALLBACK_MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash"];
 // The gloss writes about 6000 tokens, which takes 14–16 s on a good day.
 const GLOSS_TIMEOUT_MS = 45_000;
 const MAX_GLOSS_ATTEMPTS = 2;
-const SENTENCE_NUMBER = /^\s*\d+[.)]\s*/;
+// The space is required, so "1.5 million" keeps its number.
+const SENTENCE_NUMBER = /^\s*\d+[.)]\s+/;
 
 const entrySchema = (target: TargetLanguage) => ({
   type: "object",
@@ -95,8 +96,9 @@ Also give a natural ${languageName(profile.native)} translation of the title and
 
   const glossary = new Map(first.data.glossary.map((g) => [wordKey(g.form), cleanEntry(g, profile.target)]));
   const missing = forms.filter((f) => !glossary.has(f));
+  let second: { data: { glossary: RawEntry[] }; usage: Usage } | undefined;
   if (missing.length) {
-    const second = await generateJson<{ glossary: RawEntry[] }>({
+    second = await generateJson<{ glossary: RawEntry[] }>({
       apiKey,
       model: GLOSS_MODEL,
       fallbackModels: FALLBACK_MODELS,
@@ -104,18 +106,21 @@ Also give a natural ${languageName(profile.native)} translation of the title and
       prompt: `${text}\n\nWord forms (${missing.length}):\n${missing.join("\n")}`,
       schema: missingSchema(profile.target),
       temperature: 0.2,
+    }).catch((error: unknown) => {
+      console.error("gloss gap stays", missing.length, error);
+      return undefined;
     });
-    usage.push(second.usage);
-    for (const g of second.data.glossary) glossary.set(wordKey(g.form), cleanEntry(g, profile.target));
+    if (second) usage.push(second.usage);
+    for (const g of second?.data.glossary ?? []) glossary.set(wordKey(g.form), cleanEntry(g, profile.target));
   }
 
   return {
     data: {
       ...first.data,
+      ...(missing.length > 0 && !second && { partial: true }),
       translations: first.data.translations.map((t) => t.replace(SENTENCE_NUMBER, "")),
       glossary: forms.flatMap((f) => glossary.get(f) ?? []),
     },
     usage,
-    missing: forms.filter((f) => !glossary.has(f)),
   };
 }
