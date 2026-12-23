@@ -3,8 +3,9 @@ import { languageName, type TargetLanguage } from "../../shared/languages";
 import { generateJson } from "../ai/gemini";
 import { GRAMMAR } from "./grammar";
 
-const WRITE_MODEL = "gemini-3.5-flash";
-const WRITE_FALLBACK_MODELS = ["gemini-3.7-flash", "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+const BEST_MODELS = { model: "gemini-3.5-flash", fallbackModels: ["gemini-3.7-flash", "gemini-3.8-flash"] };
+const FAST_MODELS = { model: "gemini-3.5-flash-lite", fallbackModels: ["gemini-3.1-flash-lite"] };
+const HEAD_START_MS = 8000;
 
 const levelGuide = (level: Level, target: TargetLanguage) => {
   const { conjunctions } = GRAMMAR[target];
@@ -79,12 +80,26 @@ export async function writeArticle(
   const reuse = savedWords.length
     ? `\nIf it fits naturally, use some of these words the reader is learning: ${savedWords.join(", ")}.`
     : "";
-  return generateJson<WrittenArticle>({
-    apiKey,
-    model: WRITE_MODEL,
-    fallbackModels: WRITE_FALLBACK_MODELS,
-    system: system(profile),
-    prompt: `Source title: ${source.title}\n\nSource text:\n${source.text}${reuse}`,
-    schema: SCHEMA,
-  });
+  const stop = new AbortController();
+  const ask = (models: typeof BEST_MODELS) =>
+    generateJson<WrittenArticle>({
+      apiKey,
+      ...models,
+      system: system(profile),
+      prompt: `Source title: ${source.title}\n\nSource text:\n${source.text}${reuse}`,
+      schema: SCHEMA,
+      signal: stop.signal,
+    });
+
+  const best = ask(BEST_MODELS);
+  const headStart = new Promise<undefined>((resolve) => setTimeout(resolve, HEAD_START_MS));
+  const early = await Promise.race([best.catch(() => undefined), headStart]);
+  if (early) return early;
+  try {
+    return await Promise.any([best, ask(FAST_MODELS)]);
+  } catch (error) {
+    throw error instanceof AggregateError ? new Error(error.errors.map(String).join(" | ")) : error;
+  } finally {
+    stop.abort();
+  }
 }

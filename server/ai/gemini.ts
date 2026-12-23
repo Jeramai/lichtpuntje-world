@@ -8,6 +8,7 @@ export type JsonRequest = {
   schema: object;
   temperature?: number;
   timeoutMs?: number;
+  signal?: AbortSignal;
 };
 
 type GeminiResponse = {
@@ -58,7 +59,7 @@ async function callOnce<T>(req: JsonRequest): Promise<{ data: T; usage: Usage }>
   const res = await fetch(`${API}/${req.model}:generateContent`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": req.apiKey },
-    signal: AbortSignal.timeout(req.timeoutMs ?? DEFAULT_TIMEOUT_MS),
+    signal: AbortSignal.any([AbortSignal.timeout(req.timeoutMs ?? DEFAULT_TIMEOUT_MS), ...(req.signal ? [req.signal] : [])]),
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: req.system }] },
       contents: [{ role: "user", parts: [{ text: req.prompt }] }],
@@ -70,7 +71,7 @@ async function callOnce<T>(req: JsonRequest): Promise<{ data: T; usage: Usage }>
       },
     }),
   }).catch((error: unknown) => {
-    if (error instanceof DOMException && error.name === "TimeoutError") throw error;
+    if (req.signal?.aborted || (error instanceof DOMException && error.name === "TimeoutError")) throw error;
     throw new RetryableError(`Gemini ${req.model} network error: ${String(error)}`);
   });
   const body = parseJson<GeminiResponse>(await res.text(), `Gemini ${req.model} ${res.status} body`);
