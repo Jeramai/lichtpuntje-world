@@ -11,6 +11,7 @@ import { glossArticle } from "./gloss";
 import { writeArticle } from "./write";
 
 const MIN_SOURCE_CHARS = 300;
+const MAX_PICKS = 3;
 
 async function readItems(topic: Topic, target: TargetLanguage) {
   const lists = await Promise.all(
@@ -19,13 +20,17 @@ async function readItems(topic: Topic, target: TargetLanguage) {
   return lists.flat();
 }
 
-async function readSource(item: SourceItem): Promise<{ text: string; image?: ArticleImage }> {
+type Source = { text: string; full: boolean; image?: ArticleImage };
+
+async function readSource(item: SourceItem): Promise<Source> {
   const host = new URL(item.url).hostname.replace(/^www\./, "");
   const page = item.url.includes("wikipedia.org/wiki/")
     ? { ...(await readWikipediaArticle(item.url).catch(() => ({ text: "", imageUrl: undefined }))), siteName: "Wikipedia" }
     : await readPage(item.url).catch(() => ({ text: "", imageUrl: undefined, siteName: undefined }));
+  const full = page.text.length >= MIN_SOURCE_CHARS;
   return {
-    text: page.text.length >= MIN_SOURCE_CHARS ? page.text : `${item.title}\n${item.summary}`,
+    text: full ? page.text : `${item.title}\n${item.summary}`,
+    full,
     image: page.imageUrl ? { url: page.imageUrl, credit: page.siteName ?? host, link: item.url } : undefined,
   };
 }
@@ -40,18 +45,43 @@ type Step = { event: ArticleEvent; usage: Usage[] };
 const usableFollowUp = (followUp: FollowUp | undefined) => (followUp?.subject.trim() && followUp.idea.trim() ? followUp : undefined);
 
 // A follow-up reads its Wikipedia page; a missing or skipped page falls back to the topic's feeds.
-async function chooseItem(apiKey: string, req: ArticleRequest, subject: string | undefined) {
+async function chooseSource(
+  apiKey: string,
+  req: ArticleRequest,
+  subject: string | undefined,
+): Promise<{ item: SourceItem; source: Source; usage: Usage[] }> {
   const page = subject ? await findWikipediaPage(subject, MIN_SOURCE_CHARS).catch(() => undefined) : undefined;
-  if (page && !req.skipUrls?.includes(page.url)) return { item: page, reason: "follow-up", usage: [] };
-  const picked = await pickItem(apiKey, req.topic, await readItems(req.topic, req.profile.target), req.skipUrls);
-  return { ...picked, usage: [picked.usage] };
+  if (page && !req.skipUrls?.includes(page.url)) return { item: page, source: await readSource(page), usage: [] };
+  return pickSource(apiKey, req, await readItems(req.topic, req.profile.target));
+}
+
+// An item whose page gives no text is passed over; its headline is used only when no pick has a full text.
+async function pickSource(apiKey: string, { topic, skipUrls = [] }: ArticleRequest, items: SourceItem[]) {
+  const skip = [...skipUrls];
+  const usage: Usage[] = [];
+  let headline: { item: SourceItem; source: Source } | undefined;
+  let reason = "";
+  for (let pick = 0; pick < MAX_PICKS; pick++) {
+    const picked = await pickItem(apiKey, topic, items, skip).catch((error: unknown) => {
+      if (!headline) throw error;
+    });
+    if (!picked) break;
+    usage.push(picked.usage);
+    reason = picked.reason;
+    if (!picked.item) break;
+    const source = await readSource(picked.item);
+    if (source.full) return { item: picked.item, source, usage };
+    console.log("page without text", picked.item.url);
+    headline ??= { item: picked.item, source };
+    skip.push(picked.item.url);
+  }
+  if (!headline) throw new Error(`No positive item for ${topic}: ${reason}`);
+  return { ...headline, usage };
 }
 
 export async function* streamArticle(apiKey: string, req: ArticleRequest, id: string, subject?: string): AsyncGenerator<Step> {
-  const picked = await chooseItem(apiKey, req, subject);
-  if (!picked.item) throw new Error(`No positive item for ${req.topic}: ${picked.reason}`);
-  const source = await readSource(picked.item);
-  const written = await writeArticle(apiKey, req.profile, { title: picked.item.title, text: source.text }, req.savedWords);
+  const { item, source, usage } = await chooseSource(apiKey, req, subject);
+  const written = await writeArticle(apiKey, req.profile, { title: item.title, text: source.text }, req.savedWords);
   yield {
     event: {
       type: "text",
@@ -60,14 +90,14 @@ export async function* streamArticle(apiKey: string, req: ArticleRequest, id: st
         topic: req.topic,
         title: written.data.title,
         paragraphs: written.data.paragraphs,
-        source: { title: picked.item.title, url: picked.item.url },
+        source: { title: item.title, url: item.url },
         profile: req.profile,
         model: written.usage.model,
         createdAt: new Date().toISOString(),
         followUp: usableFollowUp(written.data.followUp),
       },
     },
-    usage: [...picked.usage, written.usage],
+    usage: [...usage, written.usage],
   };
 
   const pending = new Map<string, Promise<Step>>([

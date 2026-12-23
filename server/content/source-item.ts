@@ -4,6 +4,8 @@ export const USER_AGENT = "Lichtpuntje/0.1 (language-learning app)";
 
 export const SOURCE_TIMEOUT_MS = 8000;
 
+export const MAX_SOURCE_CHARS = 6000;
+
 export const sourceFetchInit = () => ({
   headers: { "user-agent": USER_AGENT },
   signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS),

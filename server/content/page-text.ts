@@ -1,7 +1,6 @@
 import { parse } from "node-html-parser";
-import { SOURCE_TIMEOUT_MS, USER_AGENT } from "./source-item";
+import { MAX_SOURCE_CHARS, SOURCE_TIMEOUT_MS, USER_AGENT } from "./source-item";
 
-const MAX_CHARS = 6000;
 const MAX_BYTES = 2_000_000;
 const MIN_PARAGRAPH_CHARS = 60;
 const GENERIC_IMAGE = /default|logo|placeholder|fallback/i;
@@ -38,7 +37,7 @@ export async function readPage(url: string): Promise<Page> {
   const paragraphs: string[] = [];
   let chars = 0;
   for (const el of root.querySelectorAll("p")) {
-    if (chars >= MAX_CHARS) break;
+    if (chars >= MAX_SOURCE_CHARS) break;
     const text = el.textContent.replace(/\s+/g, " ").trim();
     if (text.length < MIN_PARAGRAPH_CHARS) continue;
     paragraphs.push(text);
@@ -46,7 +45,7 @@ export async function readPage(url: string): Promise<Page> {
   }
   const image = meta["og:image"] ?? meta["twitter:image"];
   return {
-    text: paragraphs.join("\n").slice(0, MAX_CHARS),
+    text: paragraphs.join("\n").slice(0, MAX_SOURCE_CHARS),
     imageUrl: image?.startsWith("http") && !GENERIC_IMAGE.test(image) ? image : undefined,
     siteName: meta["og:site_name"],
   };

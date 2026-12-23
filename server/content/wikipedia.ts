@@ -1,4 +1,4 @@
-import { cleanText, type SourceItem, sourceFetchInit } from "./source-item";
+import { cleanText, MAX_SOURCE_CHARS, type SourceItem, sourceFetchInit } from "./source-item";
 
 const API = "https://en.wikipedia.org/w/api.php";
 
@@ -34,15 +34,15 @@ async function query(params: Record<string, string>) {
   return ((await res.json()) as { query?: { pages?: QueryPage[] } }).query?.pages?.[0];
 }
 
+// `exchars` stops at 1200, so the whole text is asked for and cut here.
 export async function readWikipediaArticle(url: string) {
   const page = await query({
     titles: decodeURIComponent(url.split("/wiki/")[1] ?? ""),
     prop: "extracts|pageimages",
     explaintext: "1",
-    exchars: "6000",
     pithumbsize: IMAGE_WIDTH,
   });
-  return { text: page?.extract ?? "", imageUrl: page?.thumbnail?.source };
+  return { text: (page?.extract ?? "").slice(0, MAX_SOURCE_CHARS), imageUrl: page?.thumbnail?.source };
 }
 
 export async function findWikipediaPage(subject: string, minChars: number): Promise<SourceItem | undefined> {
