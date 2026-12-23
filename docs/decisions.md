@@ -108,3 +108,16 @@
 - Every native language has its own file in `src/locales/` with the app strings, the landing page and the privacy
   page, typed by `Locale`. Visitors get the language of their device, else English.
 - Dutch learners no longer see Dutch screens: the own language can never be the language they read.
+
+## 2026-12-23: Fixes from the household version
+
+- The best Gemini models write the article, but the fast models start after 8 seconds and the first good answer wins.
+  The best models are often overloaded, and trying them one by one took 35 to 45 seconds.
+- A source page without text is passed over, at most three picks; the headline alone is the last resort. nu.nl and
+  thekitchn.com are out: they give a server no article text. Wikipedia pages are read whole and cut at 6000 characters.
+- A failed call for the last missing words keeps the translations that are already there. That reader sees them, but
+  the server does not store them, and the device asks again the next time the article opens.
+- The service worker answers every page load with the cached `index.html`, so each screen opens offline. Crawlers have
+  no service worker and still get the server-rendered article page. A session read that fails offline no longer counts
+  as signed out.
+- Flash cards have a frame, a dashed slot for the hidden answer and, in the warm-up, an arrow to the next card.
