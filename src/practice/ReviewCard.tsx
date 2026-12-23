@@ -11,7 +11,7 @@ export function ReviewCard({ t, style, review }: Props) {
   if (!current) return null;
   return (
     <>
-      <FlashCard card={current} revealed={revealed} onTap={revealed ? () => undefined : flip} />
+      <FlashCard card={current} revealed={revealed} onTap={revealed ? undefined : flip} />
       <div className="actions">
         {encouraging && <p className="encouragement">{voiceOf(t, style).encouragement}</p>}
         {revealed && !encouraging && <GradeButtons t={t} onGrade={grade} />}

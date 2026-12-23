@@ -47,6 +47,22 @@ h2,
 p {
   text-wrap: pretty;
 }
+.sheet-word,
+.card-word,
+.card-answer,
+.card-translation,
+.frame-title,
+.entry-title,
+.article h1 {
+  overflow-wrap: anywhere;
+}
+/* A block of its own, so a word moves to the next line whole and splits only when a full line is too short. */
+.lemma {
+  display: inline-block;
+  max-width: 100%;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
 
 .screen {
   display: flex;
@@ -455,8 +471,40 @@ p {
   align-items: center;
   width: 100%;
   margin-top: 28px;
-  padding: 12px 0 24px;
+  padding: 36px 20px 32px;
   text-align: center;
+  background: #fffdf8;
+  border: 1px solid rgb(43 27 23 / 0.12);
+  transition: scale 150ms ease-out;
+}
+.card,
+.card-next {
+  -webkit-tap-highlight-color: transparent;
+}
+.card-next:active {
+  opacity: 0.6;
+}
+.card:active:not(:disabled) {
+  scale: 0.98;
+}
+.card:disabled {
+  cursor: default;
+}
+.card-next {
+  display: block;
+  margin: 4px 0 0 auto;
+  padding: 24px 0 24px 16px;
+  line-height: 0;
+  color: var(--accent);
+}
+.card-next svg {
+  width: 34px;
+}
+.card-slot {
+  width: 70%;
+  height: 72px;
+  margin-top: 28px;
+  border: 1px dashed rgb(43 27 23 / 0.4);
 }
 .card-word {
   font: 300 clamp(48px, 15vw, 62px) / 1 var(--display);

@@ -38,5 +38,5 @@ function FreeCards({ cards }: { cards: CardWord[] }) {
     setRevealed(false);
     setIndex((n) => n + 1);
   };
-  return <FlashCard card={{ ...word, direction: "read" }} revealed={revealed} onTap={tap} />;
+  return <FlashCard card={{ ...word, direction: "read" }} revealed={revealed} onTap={tap} next />;
 }
